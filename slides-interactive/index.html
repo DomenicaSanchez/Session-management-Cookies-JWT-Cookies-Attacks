@@ -17,17 +17,17 @@
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
 *{box-sizing:border-box}
-html{font-size:clamp(14px,.95vw,17px)}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+html{font-size:clamp(13.5px,.95vw,22px)}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
 button{font-family:inherit;cursor:pointer}
-.app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
+.app{min-height:100vh;min-height:100dvh;height:100dvh;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
 
 /* Barra superior minimalista */
 .topbar{background:var(--bg);border-bottom:1px solid var(--line)}
 .track{height:2px;background:var(--soft)}
-.track i{display:block;height:100%;width:6%;background:var(--client);transition:width .25s ease}
+.track i{display:block;height:100%;width:5%;background:var(--client);transition:width .25s ease}
 .track.annex i{background:var(--graphite)}
-.top-in{max-width:1360px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.42rem clamp(1.2rem,3vw,2.6rem);flex-wrap:wrap}
+.top-in{width:100%;max-width:min(95vw,108rem);margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.42rem clamp(.9rem,2.4vw,2.4rem);flex-wrap:wrap}
 .top-l,.top-r{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
 .meta-line{font-family:var(--mono);font-size:.76rem;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .meta-line.qa{color:var(--graphite)}
@@ -35,21 +35,21 @@ button{font-family:inherit;cursor:pointer}
 .btn-s:hover{background:var(--soft)}
 .btn-s.active{background:var(--graphite);border-color:var(--graphite);color:#fff}
 
-/* Escenario: ocupa exactamente 100dvh menos barras · grilla 2 columnas (~32% narrativa / ~1fr interactivo) */
-.stage{overflow-y:auto;min-height:0;padding:20px 24px;display:flex;flex-direction:column}
-.slide{display:none;width:100%;max-width:1440px;margin:0 auto}
-.slide.active{flex:1 0 auto;min-height:100%;display:grid;grid-template-columns:minmax(270px,32%) minmax(0,1fr);column-gap:24px;row-gap:16px;align-items:stretch}
+/* Escenario: ocupa exactamente 100dvh menos barras · grilla fluida para laptop, proyector y 4K */
+.stage{overflow-y:auto;overflow-x:hidden;min-width:0;min-height:0;padding:clamp(.7rem,1.8dvh,1.6rem) clamp(.9rem,2.4vw,2.4rem);display:flex;flex-direction:column}
+.slide{display:none;width:100%;max-width:min(95vw,108rem);margin:0 auto;min-width:0}
+.slide.active{flex:1 0 auto;min-height:100%;display:grid;grid-template-columns:minmax(16.5rem,32%) minmax(0,1fr);column-gap:clamp(1rem,1.8vw,2rem);row-gap:clamp(.6rem,1.4dvh,1.25rem);align-items:stretch}
 
 /* Alineación superior común entre narrativa izquierda y panel interactivo derecho */
-.sl-side{display:flex;flex-direction:column;justify-content:flex-start;gap:1.25rem;text-align:left;padding:0}
-.sl-side-top{display:flex;flex-direction:column;gap:1.05rem}
+.sl-side{display:flex;flex-direction:column;justify-content:flex-start;gap:clamp(.8rem,1.6dvh,1.25rem);text-align:left;padding:0;min-width:0}
+.sl-side-top{display:flex;flex-direction:column;gap:clamp(.7rem,1.4dvh,1.05rem)}
 .sl-main{min-width:0;min-height:0;display:flex;flex-direction:column}
 
 /* Tipografía unificada, alineación estricta a la izquierda */
 .kicker{font-family:var(--mono);font-size:.7rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--client-ink)}
 .kicker.qa{color:var(--graphite)}
-.title{margin:.2rem 0 0;font-size:clamp(1.4rem,2vw,1.95rem);line-height:1.12;letter-spacing:-.025em;font-weight:800;color:var(--ink)}
-.lead{margin:.35rem 0 0;font-size:.95rem;color:var(--muted);line-height:1.42;max-width:44ch}
+.title{margin:.2rem 0 0;font-size:clamp(1.28rem,2vw,2.15rem);line-height:1.12;letter-spacing:-.025em;font-weight:800;color:var(--ink)}
+.lead{margin:.35rem 0 0;font-size:clamp(.86rem,1vw,1.02rem);color:var(--muted);line-height:1.42;max-width:44ch}
 
 /* Apoyo secundario discreto (líneas 1px + enlace a Sustento) */
 .sl-foot{display:flex;flex-direction:column;gap:.5rem;border-top:1px solid var(--line);padding-top:.7rem;text-align:left}
@@ -123,8 +123,8 @@ svg .hs-chip:hover text,svg .hs-chip:focus-visible text{fill:#1D4ED8}
 [data-hs].jtok:hover,[data-hs].jtok:focus-visible{box-shadow:inset 0 0 0 1.5px var(--client)}
 [data-hs].vbadge:hover,[data-hs].vbadge:focus-visible{filter:brightness(.96)}
 
-/* Popover inspector discreto dentro del lienzo (sin tapar controles) */
-.hs-pop{position:absolute;right:.45rem;bottom:.45rem;z-index:18;width:min(365px,calc(100% - .9rem));max-height:calc(100% - .9rem);overflow-y:auto;background:var(--surface);border:1px solid var(--graphite);border-radius:5px;padding:.72rem .85rem;text-align:left;box-shadow:0 2px 10px rgba(27,31,39,.09);display:flex;flex-direction:column;gap:.45rem}
+/* Popover inspector discreto dentro del lienzo (sin tapar controles ni cortarse al escalar) */
+.hs-pop{position:absolute;right:.45rem;bottom:.45rem;z-index:18;width:min(23rem,calc(100% - .9rem));max-height:calc(100% - .9rem);overflow-y:auto;background:var(--surface);border:1px solid var(--graphite);border-radius:5px;padding:.72rem .85rem;text-align:left;box-shadow:0 2px 10px rgba(27,31,39,.09);display:flex;flex-direction:column;gap:.45rem}
 .hs-pop[hidden]{display:none}
 .hs-pop-head{display:flex;align-items:flex-start;justify-content:space-between;gap:.6rem;border-bottom:1px solid var(--line);padding-bottom:.38rem}
 .hs-pop-meta{display:flex;flex-direction:column;gap:.12rem;min-width:0}
@@ -185,15 +185,104 @@ svg .hs-chip:hover text,svg .hs-chip:focus-visible text{fill:#1D4ED8}
 .cover-scope{margin:0;padding-top:.65rem;border-top:1px solid var(--line);font-family:var(--mono);font-size:.71rem;color:var(--muted);text-align:right}
 .bottom.is-cover .legend{opacity:0;pointer-events:none}
 
-/* Cierre (Slide 16) en misma grilla 2 columnas */
-.rules-panel{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:1.1rem 1.25rem;display:flex;flex-direction:column;justify-content:space-between;gap:1rem}
-.rules-panel-h{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:.55rem;gap:.6rem;flex-wrap:wrap}
-.rules-panel-h span{font-family:var(--mono);font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
-.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1rem 1.4rem;flex:1;align-content:center}
-.rule{border-top:2px solid var(--valid);padding-top:.6rem;text-align:left}
-.rule small{display:block;font-family:var(--mono);font-size:.72rem;font-weight:700;color:var(--valid-ink);margin-bottom:.25rem;font-variant-numeric:tabular-nums}
-.rule strong{display:block;font-size:1rem;color:var(--ink);margin-bottom:.25rem}
-.rule span{display:block;font-size:.84rem;line-height:1.42;color:var(--muted)}
+/* Nueva slide: Anatomía real JWT (3 segmentos y carriles) */
+.anat-box{flex:1;min-height:0;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:.85rem 1rem;display:flex;flex-direction:column;justify-content:space-between;gap:.65rem;position:relative}
+.anat-head{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:.45rem}
+.anat-head-l{font-family:var(--mono);font-size:.69rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.anat-hint{font-family:var(--mono);font-size:.67rem;color:var(--client-ink);font-weight:600}
+.tok-full{font-family:var(--mono);font-size:.66rem;line-height:1.48;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:.55rem .7rem;overflow-wrap:anywhere;word-break:break-all;text-align:left;user-select:all}
+.tok-seg{padding:.06rem .18rem;border-radius:3px;cursor:pointer;font-weight:700;transition:background .15s,outline .15s}
+.tok-seg.seg-h{background:var(--client-soft);color:var(--client-ink)}
+.tok-seg.seg-p{background:#FEF3C7;color:#854D0E}
+.tok-seg.seg-s{background:var(--valid-soft);color:var(--valid-ink)}
+.tok-seg:hover,.tok-seg:focus-visible{outline:1.5px solid var(--ink);outline-offset:1px}
+.tok-dot{color:var(--muted);font-weight:800;margin:0 .06rem}
+.anat-lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;flex:1;min-height:0;align-items:stretch}
+.anat-lane{border:1px solid var(--line);border-top-width:3px;border-radius:4px;background:var(--surface);padding:.62rem .72rem;display:flex;flex-direction:column;gap:.4rem;text-align:left;cursor:pointer;transition:border-color .15s,background .15s}
+.anat-lane:hover,.anat-lane:focus-visible{background:#FCFDFC;outline:none;box-shadow:inset 0 0 0 1px var(--client)}
+.anat-lane.lane-h{border-top-color:var(--client)}.anat-lane.lane-p{border-top-color:var(--amber)}.anat-lane.lane-s{border-top-color:var(--valid)}
+.anat-lane-top{display:flex;justify-content:space-between;align-items:center;gap:.4rem}
+.anat-lane-tag{font-family:var(--mono);font-size:.67rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+.lane-h .anat-lane-tag{color:var(--client-ink)}.lane-p .anat-lane-tag{color:#854D0E}.lane-s .anat-lane-tag{color:var(--valid-ink)}
+.anat-lane-badge{font-family:var(--mono);font-size:.62rem;color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:.05rem .32rem;background:var(--bg)}
+.anat-lane pre{margin:0;font-family:var(--mono);font-size:.71rem;line-height:1.38;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:.45rem .55rem;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+.anat-lane p{margin:auto 0 0;padding-top:.4rem;border-top:1px solid var(--line);font-size:.76rem;line-height:1.38;color:var(--muted)}
+.anat-note{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;padding:.48rem .7rem;border:1px solid #FCA5A5;background:var(--attack-soft);border-radius:4px;text-align:left;font-size:.78rem;line-height:1.38;color:var(--attack-ink)}
+.anat-note strong{font-weight:800}
+
+/* Slide 17 (Enunciado y acceso) + Slide 18 (Solución interactiva) */
+.lab-links{display:flex;flex-direction:column;gap:.44rem;border-top:1px solid var(--line);padding-top:.55rem;text-align:left}
+.lab-link-row{display:flex;flex-direction:column;gap:.08rem;font-size:.74rem;line-height:1.34}
+.lab-link-row strong{font-family:var(--mono);font-size:.63rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.lab-link-row a{color:var(--client-ink);font-weight:700;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+.lab-link-row span{color:var(--muted);font-size:.7rem}
+.lab-actions{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;padding-top:.2rem}
+.prac-panel{flex:1;height:100%;min-height:0;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:1.15rem 1.35rem;display:flex;flex-direction:column;gap:.75rem;text-align:left}
+.prac-head{display:flex;justify-content:space-between;align-items:center;gap:.6rem;border-bottom:1px solid var(--line);padding-bottom:.5rem;font-family:var(--mono);font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.prac-body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:1.35rem}
+.prac-brief{display:flex;flex-direction:column;gap:.7rem;padding:.9rem 0 .95rem 1rem;border-left:2px solid var(--client);border-bottom:1px solid var(--line)}
+.prac-brief p{margin:0;font-size:.94rem;line-height:1.54;color:var(--ink)}
+.prac-brief code{font-family:var(--mono);font-size:.84rem;background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:.05rem .32rem}
+.prac-svg-box{flex:1;min-height:clamp(7.5rem,18dvh,13.5rem);max-height:46%;width:100%;position:relative;display:flex;align-items:center;justify-content:center}
+.prac-svg-box svg{position:absolute;inset:0;display:block;width:100%;height:100%}
+.side-step-card{border:1px solid var(--line);border-left:3px solid var(--client);border-radius:4px;background:var(--surface);padding:.65rem .78rem;display:flex;flex-direction:column;gap:.24rem;text-align:left}
+.side-step-k{font-family:var(--mono);font-size:.66rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--client-ink)}
+.side-step-card strong{font-size:.92rem;color:var(--ink);line-height:1.25}
+.side-step-card p{margin:0;font-size:.81rem;line-height:1.42;color:var(--muted)}
+
+/* Bloqueo de aula en Slide 18 */
+.fig[hidden],.gate-panel[hidden]{display:none!important}
+.gate-panel{flex:1;height:100%;min-height:0;overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:clamp(.9rem,2.4dvh,1.75rem);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.gate-box{width:100%;max-width:min(26rem,100%);display:flex;flex-direction:column;gap:.72rem;align-items:stretch}
+.gate-kicker{font-family:var(--mono);font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.gate-box h3{margin:0;font-size:clamp(1.02rem,1.4vw,1.25rem);font-weight:800;color:var(--ink);line-height:1.25}
+.gate-desc{margin:0;font-size:.86rem;line-height:1.46;color:var(--muted)}
+.gate-form{display:flex;gap:.45rem;margin-top:.2rem;flex-wrap:wrap}
+.gate-form input{flex:1;min-width:10rem;font-family:var(--mono);font-size:.82rem;padding:.46rem .62rem;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
+.gate-form input:focus{outline:2px solid var(--client);outline-offset:-1px;background:var(--surface)}
+.gate-err{font-size:.76rem;font-weight:700;color:var(--attack-ink);background:var(--attack-soft);border:1px solid #FCA5A5;border-radius:4px;padding:.34rem .55rem;text-align:left}
+.gate-note{margin:.35rem 0 0;padding-top:.65rem;border-top:1px solid var(--line);font-size:.72rem;line-height:1.42;color:var(--muted)}
+.cel-panel{flex:1;height:100%;min-height:0;overflow-y:auto;background:var(--surface);border:1px solid var(--valid);border-radius:4px;padding:clamp(.9rem,2.4dvh,1.75rem);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.75rem;opacity:1;transition:opacity .22s ease}
+
+/* Slide 20 (Cierre · Muchas gracias centrado y sin duplicación) */
+.thanks-inv{display:flex;flex-direction:column;border-top:1px solid var(--line);margin-top:.2rem}
+.thanks-inv-row{display:grid;grid-template-columns:2rem 1fr;gap:.45rem;padding:.48rem 0;border-bottom:1px solid var(--line);font-size:.82rem;line-height:1.38;color:var(--muted);align-items:baseline}
+.thanks-inv-row small{font-family:var(--mono);font-size:.7rem;font-weight:800;color:var(--valid-ink);font-variant-numeric:tabular-nums}
+.thanks-inv-row strong{color:var(--ink)}
+.thanks-panel{flex:1;height:100%;min-height:0;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:clamp(1.1rem,2.6dvh,2rem) clamp(1.25rem,2.6vw,2rem);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:clamp(.85rem,2dvh,1.4rem)}
+.thanks-mark{width:clamp(3.2rem,4.5vw,4.4rem);height:clamp(3.2rem,4.5vw,4.4rem);display:block}
+.thanks-title{margin:0;font-size:clamp(1.55rem,2.4vw,2.45rem);font-weight:800;line-height:1.15;letter-spacing:-.025em;color:var(--ink)}
+.thanks-sub{margin:.25rem 0 0;font-size:clamp(.92rem,1.15vw,1.16rem);font-weight:500;line-height:1.4;color:var(--muted)}
+.thanks-actions{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;padding-top:.25rem}
+.thanks-meta{font-family:var(--mono);font-size:.71rem;color:var(--muted);padding-top:.15rem}
+.cel-panel[hidden]{display:none!important}
+.cel-panel.fading{opacity:0}
+.cel-panel h3{margin:0;font-size:1.15rem;font-weight:800;color:var(--ink)}
+.cel-svg{width:58px;height:58px;overflow:visible}
+.cel-ring{transform-origin:29px 29px;animation:celRing .95s ease-out infinite}
+.cel-check{stroke-dasharray:36;stroke-dashoffset:36;animation:celDraw .42s .08s ease-out forwards}
+@keyframes celRing{0%{opacity:.85;transform:scale(.9)}100%{opacity:0;transform:scale(1.26)}}
+@keyframes celDraw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.cel-check{stroke-dashoffset:0!important}}
+
+.step4-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem}
+.step4-btn{border:1px solid var(--line);background:var(--bg);border-radius:4px;padding:.38rem .52rem;text-align:left;display:flex;flex-direction:column;gap:.08rem;transition:border-color .15s,background .15s}
+.step4-btn:hover{background:var(--soft)}
+.step4-btn.on{background:var(--client-soft);border-color:var(--client)}
+.step4-btn small{font-family:var(--mono);font-size:.62rem;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+.step4-btn.on small{color:var(--client-ink)}
+.step4-btn strong{font-size:.75rem;color:var(--ink);line-height:1.22}
+
+/* Mini-comprobador interactivo de 3 opciones en Paso 4 */
+.lab-quiz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;align-items:end;border:1px solid var(--line);background:var(--bg);border-radius:4px;padding:.48rem .6rem;text-align:left}
+.lab-q-col{display:flex;flex-direction:column;gap:.18rem;min-width:0}
+.lab-q-col label{font-family:var(--mono);font-size:.63rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.lab-q-col select{width:100%;font-family:var(--sans);font-size:.73rem;font-weight:600;padding:.24rem .38rem;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink)}
+.lab-q-col.q-ok select{border-color:var(--valid);background:var(--valid-soft);color:var(--valid-ink)}
+.lab-q-col.q-bad select{border-color:var(--attack);background:var(--attack-soft);color:var(--attack-ink)}
+.lab-q-res{grid-column:1 / -1;display:flex;justify-content:space-between;align-items:center;gap:.5rem;font-family:var(--mono);font-size:.7rem;font-weight:700;padding-top:.2rem;border-top:1px solid var(--line);color:var(--muted)}
+.lab-q-res.ok{color:var(--valid-ink)}
+.lab-q-res.bad{color:var(--attack-ink)}
 
 /* Anexos Q&A en grilla 2 columnas */
 .qa-box{flex:1;min-height:0;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:.85rem 1rem;display:flex;flex-direction:column;gap:.65rem}
@@ -218,7 +307,7 @@ svg .hs-chip:hover text,svg .hs-chip:focus-visible text{fill:#1D4ED8}
 
 /* Barra inferior minimalista */
 .bottom{background:var(--bg);border-top:1px solid var(--line)}
-.bot-in{max-width:1360px;margin:0 auto;padding:.38rem clamp(1.2rem,3vw,2.6rem);display:flex;justify-content:space-between;align-items:center;gap:.7rem;flex-wrap:wrap}
+.bot-in{width:100%;max-width:min(95vw,108rem);margin:0 auto;padding:.38rem clamp(.9rem,2.4vw,2.4rem);display:flex;justify-content:space-between;align-items:center;gap:.7rem;flex-wrap:wrap}
 .legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.74rem;font-weight:600;color:var(--muted)}
 .legend span{display:inline-flex;gap:.3rem;align-items:center}
 .nav{display:flex;gap:.35rem;align-items:center}
@@ -229,10 +318,10 @@ svg .hs-chip:hover text,svg .hs-chip:focus-visible text{fill:#1D4ED8}
 /* Modales (Índice editorial lateral y Sustento / Defensa) */
 .drawer{position:fixed;inset:0;background:rgba(27,31,39,.34);display:none;align-items:center;justify-content:center;z-index:40;padding:1rem}
 .drawer.open{display:flex}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:6px;max-width:860px;width:100%;max-height:86vh;overflow:auto;padding:1.1rem 1.25rem}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:6px;max-width:min(54rem,94vw);width:100%;max-height:88dvh;overflow:auto;padding:1.1rem 1.25rem}
 .panel h3{margin:0;font-size:1.02rem}
 .drawer.toc-drawer{justify-content:flex-end;align-items:stretch;padding:0}
-.toc-panel{max-width:440px;width:100%;height:100%;max-height:100%;border:0;border-left:1px solid var(--line);border-radius:0;padding:0;display:flex;flex-direction:column;overflow:hidden}
+.toc-panel{max-width:min(27.5rem,92vw);width:100%;height:100%;max-height:100%;border:0;border-left:1px solid var(--line);border-radius:0;padding:0;display:flex;flex-direction:column;overflow:hidden}
 .toc-head{display:flex;justify-content:space-between;align-items:center;padding:.85rem 1.15rem;border-bottom:1px solid var(--line);background:var(--bg)}
 .toc-body{flex:1;min-height:0;overflow-y:auto;padding:.65rem 1.15rem 1rem}
 .toc-sec{font-family:var(--mono);font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:.9rem 0 .3rem;padding-bottom:.28rem;border-bottom:1px solid var(--line)}
@@ -253,7 +342,7 @@ svg .hs-chip:hover text,svg .hs-chip:focus-visible text{fill:#1D4ED8}
 .toc-foot{padding:.65rem 1.15rem;border-top:1px solid var(--line);background:var(--bg)}
 .toc-foot .kbd-hint{margin:0;font-size:.7rem;line-height:1.4}
 .sec-lbl{font-family:var(--mono);font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:.9rem 0 .4rem}
-.notes-panel{max-width:740px;width:100%;max-height:86vh;padding:0;display:flex;flex-direction:column;overflow:hidden;border-radius:6px;border:1px solid var(--line);background:var(--surface)}
+.notes-panel{max-width:min(46rem,94vw);width:100%;max-height:88dvh;padding:0;display:flex;flex-direction:column;overflow:hidden;border-radius:6px;border:1px solid var(--line);background:var(--surface)}
 .nd-head{padding:1.25rem 1.75rem 0;border-bottom:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;gap:.9rem}
 .nd-top{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
 .nd-head-l{display:flex;flex-direction:column;gap:.2rem;text-align:left}
@@ -289,25 +378,26 @@ svg .hs-chip:hover text,svg .hs-chip:focus-visible text{fill:#1D4ED8}
 .qa-ans p{margin:0;font-size:.87rem;line-height:1.58;color:var(--muted)}
 .nd-foot{padding:.75rem 1.75rem;border-top:1px solid var(--line);background:var(--bg);font-family:var(--mono);font-size:.7rem;color:var(--muted);text-align:left;line-height:1.4}
 
-@media (max-width:960px){
+@media (max-width:740px){
   .slide.active{grid-template-columns:1fr}
-  .fig-stage{min-height:240px}
+  .fig-stage{min-height:14rem}
   .fig-info,.note-grid{grid-template-columns:1fr}.codecard{border-left:0;border-top:1px solid var(--line);padding-left:0;padding-top:.45rem}
-  .jwt-cols,.rules{grid-template-columns:1fr}
+  .jwt-cols,.anat-lanes,.lab-quiz{grid-template-columns:1fr}
+  .step4-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-height:820px){
-  .top-in,.bot-in{padding:.3rem 24px}
-  .stage{padding:16px 24px}
-  .slide.active{row-gap:12px}
-  .title{font-size:clamp(1.25rem,1.8vw,1.7rem)}
-  .lead{margin:.2rem 0 0;font-size:.88rem;line-height:1.32}
-  .sl-side{gap:1rem}
-  .sl-side-top{gap:.85rem}
-  .sl-foot{padding-top:.55rem;gap:.35rem}
-  .fig,.qa-box{padding:.62rem .85rem;gap:.42rem}
-  .fig-top{padding-bottom:.36rem}
-  .fig-foot{padding-top:.45rem;gap:.42rem}
-  .fig-info{gap:.65rem}
+  .top-in,.bot-in{padding:.3rem clamp(.9rem,2.4vw,2.4rem)}
+  .stage{padding:clamp(.55rem,1.4dvh,1rem) clamp(.9rem,2.4vw,2.4rem)}
+  .slide.active{row-gap:.7rem}
+  .title{font-size:clamp(1.2rem,1.8vw,1.7rem)}
+  .lead{margin:.2rem 0 0;font-size:.86rem;line-height:1.32}
+  .sl-side{gap:.85rem}
+  .sl-side-top{gap:.7rem}
+  .sl-foot{padding-top:.5rem;gap:.35rem}
+  .fig,.qa-box{padding:.6rem .82rem;gap:.4rem}
+  .fig-top{padding-bottom:.34rem}
+  .fig-foot{padding-top:.42rem;gap:.4rem}
+  .fig-info{gap:.55rem}
   .banner .note{font-size:.82rem;line-height:1.34}
   .codecard pre{font-size:.72rem;line-height:1.26;padding:.34rem .5rem}
   .fig-ctl{padding-top:0}
@@ -318,6 +408,24 @@ svg .hs-chip:hover text,svg .hs-chip:focus-visible text{fill:#1D4ED8}
   .jpane pre{font-size:.71rem;line-height:1.32}
   .jwt-verdict{padding:.4rem .58rem}
   .qa-table th,.qa-table td{padding:.34rem .42rem;font-size:.74rem}
+  .anat-box{padding:.65rem .8rem;gap:.45rem}
+  .tok-full{font-size:.62rem;line-height:1.38;padding:.42rem .58rem}
+  .anat-lane{padding:.48rem .58rem}
+  .anat-lane pre{font-size:.67rem;padding:.35rem .45rem}
+  .step4-btn{padding:.3rem .44rem}
+  .lab-quiz{padding:.4rem .5rem}
+}
+@media (max-height:660px){
+  .title{font-size:clamp(1.12rem,1.65vw,1.48rem)}
+  .lead{font-size:.81rem;line-height:1.28}
+  .fig,.qa-box,.prac-panel,.thanks-panel{padding:.52rem .72rem}
+  .hs-pop{padding:.52rem .68rem}
+}
+@media (max-height:540px){
+  .gate-panel,.cel-panel{padding:.65rem .85rem}
+  .gate-box{gap:.42rem}
+  .gate-note{margin:.15rem 0 0;padding-top:.38rem}
+  .hs-pop{position:fixed;right:.75rem;bottom:2.8rem;max-height:calc(100dvh - 5.5rem);z-index:35}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -328,7 +436,7 @@ svg .hs-chip:hover text,svg .hs-chip:focus-visible text{fill:#1D4ED8}
     <div class="track" id="track"><i id="prog"></i></div>
     <div class="top-in">
       <div class="top-l">
-        <span class="meta-line" id="h-n">01 / 16</span>
+        <span class="meta-line" id="h-n">01 / 20</span>
       </div>
       <div class="top-r">
         <button class="btn-s" id="b-index" type="button">Índice</button>
@@ -340,7 +448,7 @@ svg .hs-chip:hover text,svg .hs-chip:focus-visible text{fill:#1D4ED8}
 
   <main class="stage" id="stage">
 
-    <!-- ==================== EXPOSICIÓN PRINCIPAL (16 SLIDES) ==================== -->
+    <!-- ==================== EXPOSICIÓN PRINCIPAL (20 SLIDES) ==================== -->
 
     <section class="slide active" data-layout="split" data-kind="main" data-title="Portada" data-note="s1">
       <div class="sl-side">
@@ -419,7 +527,7 @@ svg .hs-chip:hover text,svg .hs-chip:focus-visible text{fill:#1D4ED8}
             <div class="hs-hint">Haz clic en los elementos resaltados para inspeccionarlos</div>
             <div class="hs-pop" role="dialog" aria-modal="false" hidden></div>
           </div>
-          <p class="cover-scope">Flujo conceptual · Detalle en Slides 02–16</p>
+          <p class="cover-scope">Flujo conceptual · Detalle en Slides 02–20</p>
         </div>
       </div>
     </section>
@@ -496,10 +604,57 @@ svg .hs-chip:hover text,svg .hs-chip:focus-visible text{fill:#1D4ED8}
       <div class="sl-main fig" data-fig></div>
     </section>
 
+    <section class="slide" data-layout="split" data-kind="main" data-title="Anatomía real del token (RS256)" data-note="sjwt">
+      <div class="sl-side">
+        <div class="sl-side-top">
+          <div>
+            <div class="kicker">Bloque 2 · Slide 8 · Token del laboratorio</div>
+            <h1 class="title">Anatomía real: Header . Payload . Signature</h1>
+            <p class="lead">Token real emitido por el laboratorio en tres segmentos Base64URL: clic en cada uno para inspeccionarlo.</p>
+          </div>
+          <div class="anat-note">
+            <span><strong>Regla clave:</strong> la firma no oculta el contenido; sin verificación de firma en el servidor, cambiar <code>"sub"</code> es trivial.</span>
+          </div>
+        </div>
+        <div class="sl-foot">
+          <div class="why"><strong>Por qué</strong><span>Base64URL solo transporta JSON legible; la integridad depende exclusivamente de que el servidor valide la firma RS256.</span><button type="button" class="cite-link" data-open-notes>Hecho · RFC 7515 / 7519 · ver Sustento</button></div>
+          <div class="lab"><b>En el lab:</b><span>Inspeccionarás este mismo formato dentro de la cookie <code>session</code>.</span></div>
+        </div>
+      </div>
+      <div class="sl-main">
+        <div class="anat-box">
+          <div class="anat-head">
+            <span class="anat-head-l">JWT real segmentado (3 colores / carriles)</span>
+            <span class="anat-hint">Clic en segmento o carril para abrir ficha</span>
+          </div>
+          <div class="tok-full" aria-label="Token JWT completo dividido en Header, Payload y Signature"><span class="tok-seg seg-h" data-hs="jwt-kid" role="button" tabindex="0">eyJraWQiOiIxOTc4ODY4Mi1kMDI5LTRlMDctYTYwZC04NWFkMTBhZjFhMjUiLCJhbGciOiJSUzI1NiJ9</span><span class="tok-dot">.</span><span class="tok-seg seg-p" data-hs="jwt-pay" role="button" tabindex="0">eyJpc3MiOiJwb3J0c3dpZ2dlciIsImV4cCI6MTc5ODg2MjM3Niwic3ViIjoiYWRtaW5pc3RyYXRvciJ9</span><span class="tok-dot">.</span><span class="tok-seg seg-s" data-hs="jwt-sig" role="button" tabindex="0">eef_vshxTgOPR0q9aLoge2m3TEByDl23oK2ucuUS811z5po8Q7p2v_T9bQqxwNQFT0p-9CWsYmBwRYxq4oVgHgnVfeDPAEIBqAkpNbT4qN7qq2bTczHoIl4yLp-wMcgymhAcPn9PSfsHnIghxu3N2PJE_AawVZH0bSorWEveXCpFiol8LfP41ZcTeElnSvCCIrDqGyQwNVYVKt_MpjXS_qTrxRJc63IKGgja4emXPOrbhgsIyau-TZrhg8QdaebppE03KqgFyT9E_btI2qeVcGuv-xDn-KX56duQBi-SDm0ruuHdnXpmBhfZxVWPfYxU7R4lRua79fpvNt-rHu9afA</span></div>
+          <div class="anat-lanes">
+            <div class="anat-lane lane-h" data-hs="jwt-kid" role="button" tabindex="0">
+              <div class="anat-lane-top"><span class="anat-lane-tag">1 · Header</span><span class="anat-lane-badge">Hotspot</span></div>
+              <pre>{"kid":"19788682-d029-4e07-a60d-85ad10af1a25","alg":"RS256"}</pre>
+              <p>Identifica la clave (<code>kid</code>) y el algoritmo asimétrico usado al firmar.</p>
+            </div>
+            <div class="anat-lane lane-p" data-hs="jwt-pay" role="button" tabindex="0">
+              <div class="anat-lane-top"><span class="anat-lane-tag">2 · Payload</span><span class="anat-lane-badge">Hotspot</span></div>
+              <pre>{"iss":"portswigger","exp":1798862376,"sub":"administrator"}</pre>
+              <p>Emisor, expiración y sujeto/rol (legible en Base64URL, no cifrado).</p>
+            </div>
+            <div class="anat-lane lane-s" data-hs="jwt-sig" role="button" tabindex="0">
+              <div class="anat-lane-top"><span class="anat-lane-tag">3 · Signature</span><span class="anat-lane-badge">Hotspot</span></div>
+              <pre>Firma criptográfica RSA-SHA256
+(bytes firmados sobre header.payload)</pre>
+              <p>Garantiza integridad solo si el servidor la verifica al recibir el token.</p>
+            </div>
+          </div>
+          <div class="hs-pop" role="dialog" aria-modal="false" hidden></div>
+        </div>
+      </div>
+    </section>
+
     <section class="slide" data-layout="split" data-kind="main" data-title="HS256 vs. RS256" data-scene="s8">
       <div class="sl-side">
         <div>
-          <div class="kicker">Bloque 2 · Slide 8 · Simétrica vs. asimétrica</div>
+          <div class="kicker">Bloque 2 · Slide 9 · Simétrica vs. asimétrica</div>
           <h1 class="title">HS256 vs. RS256</h1>
           <p class="lead">Un secreto compartido firma y verifica; con RS256 solo el emisor puede firmar.</p>
         </div>
@@ -511,7 +666,7 @@ svg .hs-chip:hover text,svg .hs-chip:focus-visible text{fill:#1D4ED8}
     <section class="slide" data-layout="split" data-kind="main" data-title="¿Dónde guardar el JWT?" data-scene="s9">
       <div class="sl-side">
         <div>
-          <div class="kicker">Bloque 2 · Slide 9 · Almacenamiento</div>
+          <div class="kicker">Bloque 2 · Slide 10 · Almacenamiento</div>
           <h1 class="title">¿Dónde guardar el JWT?</h1>
           <p class="lead">localStorage lo lee cualquier script; una cookie HttpOnly no, pero pide defensa CSRF.</p>
         </div>
@@ -523,7 +678,7 @@ svg .hs-chip:hover text,svg .hs-chip:focus-visible text{fill:#1D4ED8}
     <section class="slide" data-layout="split" data-kind="main" data-title="Cookie opaca o JWT" data-scene="s10">
       <div class="sl-side">
         <div>
-          <div class="kicker">Bloque 2 · Slide 10 · Cómo decidir</div>
+          <div class="kicker">Bloque 2 · Slide 11 · Cómo decidir</div>
           <h1 class="title">Cookie opaca o JWT</h1>
           <p class="lead">Revocar al instante pide cookie opaca; APIs desacopladas piden JWT de vida corta.</p>
         </div>
@@ -535,7 +690,7 @@ svg .hs-chip:hover text,svg .hs-chip:focus-visible text{fill:#1D4ED8}
     <section class="slide" data-layout="split" data-kind="main" data-title="Ataque 1 · Robo de cookie (XSS)" data-scene="s11">
       <div class="sl-side">
         <div>
-          <div class="kicker">Bloque 3 · Slide 11 · Ataque 1</div>
+          <div class="kicker">Bloque 3 · Slide 12 · Ataque 1</div>
           <h1 class="title">Robo de cookie con XSS</h1>
           <p class="lead">Sin HttpOnly, un script inyectado lee document.cookie y exfiltra la sesión fuera del navegador.</p>
         </div>
@@ -547,7 +702,7 @@ svg .hs-chip:hover text,svg .hs-chip:focus-visible text{fill:#1D4ED8}
     <section class="slide" data-layout="split" data-kind="main" data-title="Ataque 2 · Session Fixation" data-scene="s12">
       <div class="sl-side">
         <div>
-          <div class="kicker">Bloque 3 · Slide 12 · Ataque 2</div>
+          <div class="kicker">Bloque 3 · Slide 13 · Ataque 2</div>
           <h1 class="title">Session Fixation</h1>
           <p class="lead">El atacante fija un ID conocido; si el servidor no lo regenera al entrar, lo hereda.</p>
         </div>
@@ -559,7 +714,7 @@ svg .hs-chip:hover text,svg .hs-chip:focus-visible text{fill:#1D4ED8}
     <section class="slide" data-layout="split" data-kind="main" data-title="Ataque 3 · CSRF" data-scene="s13">
       <div class="sl-side">
         <div>
-          <div class="kicker">Bloque 3 · Slide 13 · Ataque 3</div>
+          <div class="kicker">Bloque 3 · Slide 14 · Ataque 3</div>
           <h1 class="title">CSRF: petición forjada</h1>
           <p class="lead">Otro sitio provoca una petición y el navegador adjunta tu cookie sin preguntar.</p>
         </div>
@@ -571,7 +726,7 @@ svg .hs-chip:hover text,svg .hs-chip:focus-visible text{fill:#1D4ED8}
     <section class="slide" data-layout="split" data-kind="main" data-title="Ataque 4 · Cookie Poisoning" data-scene="s14">
       <div class="sl-side">
         <div>
-          <div class="kicker">Bloque 3 · Slide 14 · Ataque 4</div>
+          <div class="kicker">Bloque 3 · Slide 15 · Ataque 4</div>
           <h1 class="title">Cookie Poisoning</h1>
           <p class="lead">Si el rol vive en una cookie editable, cualquiera puede ascender a admin.</p>
         </div>
@@ -583,7 +738,7 @@ svg .hs-chip:hover text,svg .hs-chip:focus-visible text{fill:#1D4ED8}
     <section class="slide" data-layout="split" data-kind="main" data-title="Fallas de JWT" data-scene="s15">
       <div class="sl-side">
         <div>
-          <div class="kicker">Bloque 3 · Slide 15 · Validación JWT</div>
+          <div class="kicker">Bloque 3 · Slide 16 · Validación JWT</div>
           <h1 class="title">Fallas de JWT</h1>
           <p class="lead">Acepta alg: none, secretos débiles o tokens eternos y el sello deja de proteger.</p>
         </div>
@@ -592,27 +747,217 @@ svg .hs-chip:hover text,svg .hs-chip:focus-visible text{fill:#1D4ED8}
       <div class="sl-main fig" data-fig></div>
     </section>
 
-    <section class="slide" data-layout="split" data-kind="main" data-title="Ahora pasamos al laboratorio práctico" data-scene="s16">
+    <section class="slide" data-layout="split" data-kind="main" data-title="Enunciado y acceso al lab" data-note="s16">
       <div class="sl-side">
-        <div>
-          <div class="kicker">Bloque 3 · Slide 16 · Defensa en capas</div>
-          <h1 class="title">Ahora pasamos al laboratorio práctico</h1>
-          <p class="lead">Cuatro invariantes verificables antes de abrir el entorno de práctica.</p>
+        <div class="sl-side-top">
+          <div>
+            <div class="kicker">Bloque 3 · Slide 17 · Práctica guiada</div>
+            <h1 class="title">Enunciado y acceso al laboratorio</h1>
+            <p class="lead">Entorno práctico PortSwigger e inspector JWT para explorar la falla antes de ver la solución.</p>
+          </div>
+          <div class="lab-links">
+            <div class="lab-link-row">
+              <strong>Laboratorio guiado (PortSwigger)</strong>
+              <a href="https://portswigger.net/web-security/jwt/lab-jwt-authentication-bypass-via-unverified-signature" target="_blank" rel="noopener noreferrer">JWT authentication bypass via unverified signature</a>
+            </div>
+            <div class="lab-link-row">
+              <strong>Inspector / referencia (jwt.io)</strong>
+              <a href="https://www.jwt.io/" target="_blank" rel="noopener noreferrer">https://www.jwt.io/</a>
+              <span>Decodifica en web; no re-firma sin clave privada ni usar con tokens reales.</span>
+            </div>
+            <div class="lab-link-row">
+              <strong>Editor / Base64URL (CyberChef)</strong>
+              <a href="https://gchq.github.io/CyberChef/#ieol=CR&amp;oeol=VT" target="_blank" rel="noopener noreferrer">https://gchq.github.io/CyberChef/#ieol=CR&amp;oeol=VT</a>
+              <span>Decodifica y re-codifica el payload en web sin instalar herramientas; usar solo con tokens de práctica.</span>
+            </div>
+          </div>
         </div>
         <div class="sl-foot">
-          <div class="why"><strong>Por qué</strong><span>La seguridad de sesión combina transporte cifrado, aislamiento en navegador y autoridad en servidor.</span><button type="button" class="cite-link" data-open-notes>Hecho · OWASP (ver Sustento)</button></div>
-          <div><button type="button" class="btn-s" data-jump-qa="0">Abrir Anexos Q&amp;A (A1–A5) ▶</button></div>
+          <div class="why"><strong>Por qué</strong><span>Conecta la anatomía del token con un fallo real de verificación ausente en servidor.</span><button type="button" class="cite-link" data-open-notes>Hecho · PortSwigger · ver Sustento</button></div>
+          <div class="lab-actions">
+            <button type="button" class="btn-s" data-jump-qa="0">Abrir Anexos Q&amp;A (A1–A5) ▶</button>
+          </div>
         </div>
       </div>
       <div class="sl-main">
-        <div class="rules-panel">
-          <div class="rules-panel-h"><span>Lista de verificación previa al laboratorio</span><span>01 – 04</span></div>
-          <div class="rules">
-            <div class="rule"><small>01</small><strong>Regenera el ID</strong><span>Destruye el identificador previo tras el login para neutralizar Fixation.</span></div>
-            <div class="rule"><small>02</small><strong>Banderas de cookie</strong><span>Combina HttpOnly, Secure, SameSite y prefijo __Host- en cada sesión.</span></div>
-            <div class="rule"><small>03</small><strong>Estado en servidor</strong><span>Nunca delegues roles o permisos en cookies legibles sin firma.</span></div>
-            <div class="rule"><small>04</small><strong>JWT estricto</strong><span>Lista blanca fija de algoritmos, clave fuerte y exp validado.</span></div>
+        <div class="prac-panel">
+          <div class="prac-head"><span>Enunciado oficial · PortSwigger</span><span>JWT · Unverified Signature</span></div>
+          <div class="prac-body">
+            <div class="prac-brief">
+              <p>Este laboratorio utiliza un mecanismo basado en JWT para gestionar sesiones. Debido a fallos de implementación, el servidor no verifica la firma de ningún JWT que recibe.</p>
+              <p>Para resolver el laboratorio, modifica tu token de sesión para obtener acceso al panel de administración en <code>/admin</code> y luego elimina al usuario <code>carlos</code>.</p>
+              <p>Puedes iniciar sesión en tu propia cuenta usando las siguientes credenciales: <code>wiener:peter</code>.</p>
+            </div>
+            <div class="prac-svg-box">
+              <svg viewBox="0 0 760 148" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Flujo objetivo en tres etapas: wiener:peter, JWT sub: administrator y /admin/delete?username=carlos">
+                <rect x="8" y="20" width="186" height="108" rx="6" fill="#FFFFFF" stroke="#2563EB" stroke-width="1"/>
+                <text x="101" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="#1D4ED8" font-family="ui-monospace,Menlo,monospace">01 · SESIÓN INICIAL</text>
+                <line x1="26" y1="62" x2="176" y2="62" stroke="#D9DEE5" stroke-width="1"/>
+                <text x="101" y="92" text-anchor="middle" font-size="14" font-weight="800" fill="#1B1F27" font-family="ui-monospace,Menlo,monospace">wiener:peter</text>
+
+                <path d="M194 74 H226" fill="none" stroke="#94A3B8" stroke-width="1.5"/>
+                <polygon points="234,74 224,69 224,79" fill="#94A3B8"/>
+
+                <rect x="236" y="20" width="228" height="108" rx="6" fill="#FFFFFF" stroke="#F0605D" stroke-width="1"/>
+                <text x="350" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="#B42318" font-family="ui-monospace,Menlo,monospace">02 · FIRMA NO VERIFICADA</text>
+                <line x1="256" y1="62" x2="444" y2="62" stroke="#D9DEE5" stroke-width="1"/>
+                <text x="350" y="92" text-anchor="middle" font-size="13" font-weight="800" fill="#1B1F27" font-family="ui-monospace,Menlo,monospace">JWT · sub: administrator</text>
+
+                <path d="M464 74 H496" fill="none" stroke="#0EA5A4" stroke-width="1.5"/>
+                <polygon points="504,74 494,69 494,79" fill="#0EA5A4"/>
+
+                <rect x="506" y="20" width="246" height="108" rx="6" fill="#FFFFFF" stroke="#0EA5A4" stroke-width="1"/>
+                <text x="629" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="#0E7490" font-family="ui-monospace,Menlo,monospace">03 · OBJETIVO</text>
+                <line x1="526" y1="62" x2="732" y2="62" stroke="#D9DEE5" stroke-width="1"/>
+                <text x="629" y="92" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1B1F27" font-family="ui-monospace,Menlo,monospace">/admin/delete?username=carlos</text>
+              </svg>
+            </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-layout="split" data-kind="main" data-title="Solución interactiva (4 pasos)" data-note="s18">
+      <div class="sl-side">
+        <div class="sl-side-top">
+          <div>
+            <div class="kicker">Bloque 3 · Slide 18 · Solución interactiva</div>
+            <h1 class="title">Solución paso a paso</h1>
+            <p class="lead">Simula el flujo Cliente ↔ Servidor Lab con Burp Suite o herramientas nativas del navegador.</p>
+          </div>
+          <div class="side-step-card" id="s18-side-summary" aria-live="polite"></div>
+        </div>
+        <div class="sl-foot">
+          <div class="why"><strong>Por qué</strong><span>Cuando se omite verify(), cualquier edición Base64URL sobre el payload pasa la validación.</span><button type="button" class="cite-link" data-open-notes>Sustento</button></div>
+          <div><button type="button" class="cite-link" data-jump="16">← Ver enunciado</button></div>
+        </div>
+      </div>
+      <div class="sl-main" id="s18-main">
+        <div class="gate-panel" id="s18-gate">
+          <div class="gate-box">
+            <span class="gate-kicker">Acceso de aula · Slide 18</span>
+            <h3>Solución bloqueada durante la práctica</h3>
+            <p class="gate-desc">Ingresa la clave del expositor para habilitar el recorrido interactivo.</p>
+            <form class="gate-form" id="s18-form">
+              <input id="s18-key" type="password" placeholder="Clave de acceso" aria-label="Clave del expositor" autocomplete="off" />
+              <button type="submit" class="cover-cta">Desbloquear</button>
+            </form>
+            <div class="gate-err" id="s18-err" role="alert" hidden></div>
+            <p class="gate-note">Nota: estado de interfaz en navegador (no seguridad real) para controlar el flujo en sitio estático.</p>
+          </div>
+        </div>
+        <div class="cel-panel" id="s18-celebrate" role="status" aria-live="polite" hidden>
+          <svg class="cel-svg" viewBox="0 0 58 58" aria-hidden="true">
+            <circle class="cel-ring" cx="29" cy="29" r="24" fill="none" stroke="#0D9488" stroke-width="1"/>
+            <circle cx="29" cy="29" r="22" fill="#CCFBF1" stroke="#0D9488" stroke-width="1"/>
+            <path class="cel-check" d="M19 29.5l6.5 6.5 14.5-15" fill="none" stroke="#0F766E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <h3>Acceso habilitado · ¡Felicidades!</h3>
+          <p class="gate-desc">Solución del laboratorio lista para recorrer</p>
+          <button type="button" class="btn-s" id="s18-skip-cel">Ver solución</button>
+        </div>
+        <div class="fig" id="s17-fig" hidden>
+          <div class="fig-top">
+            <div class="fig-top-left">
+              <div class="ctl-grp">
+                <span class="ctl-lbl">Entorno</span>
+                <div class="seg mode" id="s17-tools">
+                  <button type="button" class="on" data-s17tool="burp">Burp / Proxy</button>
+                  <button type="button" data-s17tool="no-burp">Sin Burp (CyberChef + DevTools)</button>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="btn-s" id="s18-lock-btn" title="Volver a ocultar la solución">Bloquear</button>
+          </div>
+          <div class="step4-nav" id="s17-nav" role="tablist" aria-label="Pasos de solución"></div>
+          <div class="fig-stage" id="s17-stage"></div>
+          <div class="fig-foot">
+            <div class="fig-info" id="s17-info"></div>
+            <div class="fig-ctl">
+              <div class="btns">
+                <button type="button" id="s17-reset">↺ Reiniciar</button>
+                <button type="button" id="s17-prev">◀ Anterior</button>
+                <button type="button" class="primary" id="s17-next">Siguiente ▶</button>
+              </div>
+              <div class="prog"><span class="stepnum" id="s17-num">Paso 1 de 4</span><div class="bar"><i id="s17-bar" style="width:25%"></i></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-layout="split" data-kind="main" data-title="Variantes de ataque JWT" data-note="s19">
+      <div class="sl-side">
+        <div>
+          <div class="kicker">Bloque 3 · Slide 19 · Variantes y mitigación</div>
+          <h1 class="title">Variantes de ataque JWT</h1>
+          <p class="lead">Cada variante abusa de una validación incompleta; cambia de pestaña para ver el esquema de tres nodos.</p>
+        </div>
+        <div class="sl-foot">
+          <div class="why"><strong>Por qué</strong><span>La seguridad del token depende de verificar algoritmo fijo, firma válida y origen de claves en servidor.</span><button type="button" class="cite-link" data-open-notes>Hecho · RFC 8725 · ver Sustento</button></div>
+          <div class="lab-actions">
+            <button type="button" class="btn-s" data-jump-qa="0">Abrir Anexos Q&amp;A (A1–A5) ▶</button>
+          </div>
+        </div>
+      </div>
+      <div class="sl-main fig" id="s19-fig">
+        <div class="fig-top">
+          <div class="fig-top-left">
+            <div class="ctl-grp">
+              <span class="ctl-lbl">Variante</span>
+              <div class="seg" id="s19-tabs" role="tablist" aria-label="Variantes de ataque JWT">
+                <button type="button" class="on vuln" data-s19v="unverified">Firma no verificada</button>
+                <button type="button" class="vuln" data-s19v="none">alg: "none"</button>
+                <button type="button" class="vuln" data-s19v="confusion">RS256 → HS256</button>
+                <button type="button" class="vuln" data-s19v="weak">Clave débil</button>
+                <button type="button" class="vuln" data-s19v="kid">kid injection</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="fig-stage" id="s19-stage"></div>
+        <div class="fig-foot">
+          <div class="fig-info" id="s19-info"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-layout="split" data-kind="main" data-title="Muchas gracias" data-note="s20">
+      <div class="sl-side">
+        <div class="sl-side-top">
+          <div>
+            <div class="kicker">Cierre · Slide 20 · Síntesis</div>
+            <h1 class="title">Invariantes de sesión segura</h1>
+            <p class="lead">Cuatro controles independientes que cierran los vectores de abuso revisados.</p>
+          </div>
+          <div class="thanks-inv" aria-label="Resumen de invariantes">
+            <div class="thanks-inv-row"><small>01</small><span><strong>Regenerar ID:</strong> invalida el SID previo al autenticar.</span></div>
+            <div class="thanks-inv-row"><small>02</small><span><strong>Banderas estrictas:</strong> HttpOnly, Secure, SameSite y __Host-.</span></div>
+            <div class="thanks-inv-row"><small>03</small><span><strong>Estado en servidor:</strong> nunca delegar roles sin firma.</span></div>
+            <div class="thanks-inv-row"><small>04</small><span><strong>JWT estricto:</strong> alg en lista blanca, verify() y exp corto.</span></div>
+          </div>
+        </div>
+        <div class="sl-foot">
+          <div class="why"><strong>Respaldo</strong><span>Fuentes RFC/OWASP y cinco simuladores interactivos listos para la ronda de preguntas.</span><button type="button" class="cite-link" data-open-notes>ver Sustento</button></div>
+        </div>
+      </div>
+      <div class="sl-main">
+        <div class="thanks-panel">
+          <svg class="thanks-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <circle cx="32" cy="32" r="29" stroke="#D9DEE5" stroke-width="1"/>
+            <path d="M32 14l14 5.5v11.5c0 9.5-5.8 15.8-14 19-8.2-3.2-14-9.5-14-19V19.5L32 14z" stroke="#0EA5A4" stroke-width="1.2" fill="#F0FDFA"/>
+            <path d="M25.5 32.5l4.2 4.2 9.3-9.3" stroke="#0F766E" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div>
+            <h2 class="thanks-title">Muchas gracias · Grupo 5</h2>
+            <p class="thanks-sub">3.5. Session Management (Cookies, JWT) &amp; Cookies Attacks</p>
+          </div>
+          <div class="thanks-actions">
+            <button type="button" class="btn-s" data-jump-qa="0">Abrir Anexos Q&amp;A (5)</button>
+            <button type="button" class="btn-s" data-open-toc>Abrir Índice de contenidos</button>
+            <button type="button" class="btn-s" data-jump="0">Volver a portada</button>
+          </div>
+          <span class="thanks-meta">20 / 20 · Anexos A1–A5 a continuación con Siguiente slide</span>
         </div>
       </div>
     </section>
@@ -763,55 +1108,61 @@ const SOURCE_SECS = [
 const SOURCES = [
   { cat: "rfc", title: "RFC 9110 · HTTP Semantics", scope: "IETF · Estándar vigente",
     claim: "Define HTTP como protocolo sin estado (stateless) y establece que GET debe ser seguro (sin efectos secundarios). Aplica en Slide 2 (pasos 1–4) y Anexo A1.",
-    ref: "IETF RFC 9110 · HTTP Semantics", slides: [1, 16, 19] },
+    ref: "IETF RFC 9110 · HTTP Semantics", slides: [1, 20, 23] },
   { cat: "rfc", title: "RFC 6265 · HTTP State Management Mechanism", scope: "IETF · Estándar vigente",
-    claim: "Especifica las cabeceras Set-Cookie / Cookie y las banderas base HttpOnly, Secure, Domain, Path y Max-Age. Aplica en Slides 3–5 y Slide 11.",
-    ref: "IETF RFC 6265", slides: [2, 3, 4, 10, 19] },
+    claim: "Especifica las cabeceras Set-Cookie / Cookie y las banderas base HttpOnly, Secure, Domain, Path y Max-Age. Aplica en Slides 3–5 y Slide 12.",
+    ref: "IETF RFC 6265", slides: [2, 3, 4, 11, 23] },
   { cat: "rfc", title: "draft-ietf-httpbis-rfc6265bis · Cookies", scope: "IETF · Borrador en revisión",
-    claim: "Formaliza SameSite (Strict, Lax, None), el requisito de Secure cuando SameSite=None y los prefijos __Host- / __Secure-. Aplica en Slides 4, 5, 13 y Anexo A1.",
-    ref: "IETF draft rfc6265bis [URL exacta: verificar]", slides: [3, 4, 12, 16, 19] },
+    claim: "Formaliza SameSite (Strict, Lax, None), el requisito de Secure cuando SameSite=None y los prefijos __Host- / __Secure-. Aplica en Slides 4, 5, 14 y Anexo A1.",
+    ref: "IETF draft rfc6265bis [URL exacta: verificar]", slides: [3, 4, 13, 20, 23] },
   { cat: "rfc", title: "RFC 7519 · JSON Web Token (JWT)", scope: "IETF · Estándar vigente",
-    claim: "Define el formato compacto Header.Payload.Signature codificado en Base64URL y los claims estándar (sub, exp, iss, aud). Aplica en Slides 1, 3, 6, 7 y 15.",
-    ref: "IETF RFC 7519", slides: [0, 2, 5, 6, 14, 19] },
+    claim: "Define el formato compacto Header.Payload.Signature codificado en Base64URL y los claims estándar (sub, exp, iss, aud). Aplica en Slides 1, 3, 6, 7, 8, 16 y 18.",
+    ref: "IETF RFC 7519", slides: [0, 2, 5, 6, 7, 15, 17, 23] },
   { cat: "rfc", title: "RFC 7515 · JSON Web Signature (JWS)", scope: "IETF · Estándar vigente",
-    claim: "Establece que la firma protege integridad y autenticidad del payload, nunca confidencialidad (para cifrado existe JWE, RFC 7516). Aplica en Slide 7.",
-    ref: "IETF RFC 7515", slides: [6, 19] },
+    claim: "Establece que la firma protege integridad y autenticidad del payload, nunca confidencialidad (para cifrado existe JWE, RFC 7516). Aplica en Slides 7, 8 y 18.",
+    ref: "IETF RFC 7515", slides: [6, 7, 17, 23] },
   { cat: "rfc", title: "RFC 7518 · JSON Web Algorithms (JWA)", scope: "IETF · Estándar vigente",
-    claim: "Define HMAC-SHA256 (HS256, recomendando clave mínima de 256 bits) frente a firma asimétrica RSA (RS256). Aplica en Slides 8 y 15 (secreto débil).",
-    ref: "IETF RFC 7518", slides: [7, 14] },
+    claim: "Define HMAC-SHA256 (HS256, recomendando clave mínima de 256 bits) frente a firma asimétrica RSA (RS256). Aplica en Slides 8, 9, 16 y 19.",
+    ref: "IETF RFC 7518", slides: [7, 8, 15, 18] },
   { cat: "rfc", title: "RFC 8725 · JWT Best Current Practices", scope: "IETF · BCP 225",
-    claim: "Exige lista blanca fija de algoritmos en servidor, validar exp y evitar confusión RS256→HS256; sugiere access cortos con refresh rotado. Aplica en Slides 7, 10, 15, 16 y Anexo A2.",
-    ref: "IETF RFC 8725 (BCP 225)", slides: [6, 9, 14, 15, 17, 19] },
+    claim: "Exige lista blanca fija de algoritmos en servidor, validar exp y evitar confusión RS256→HS256; sugiere access cortos con refresh rotado. Aplica en Slides 7, 8, 11, 16, 19 y Anexo A2.",
+    ref: "IETF RFC 8725 (BCP 225)", slides: [6, 7, 10, 15, 16, 18, 21, 23] },
+  { cat: "docs", title: "PortSwigger Web Security Academy · JWT attacks", scope: "Recurso práctico del laboratorio",
+    claim: "Documenta la explotación y corrección de firma no verificada, alg: none, confusión RS256→HS256 y manipulación de kid. Aplica en Slides 8, 17, 18 y 19.",
+    ref: "portswigger.net/web-security/jwt/lab-jwt-authentication-bypass-via-unverified-signature", slides: [7, 16, 17, 18] },
+  { cat: "docs", title: "jwt.io · Decodificador e inspector JWT", scope: "Herramienta de inspección educativa",
+    claim: "Decodifica y explica header/payload/firma en web para aprendizaje y depuración; no puede re-firmar sin clave privada ni debe recibir tokens reales de producción. Aplica en Slides 8, 17 y 18.",
+    ref: "https://www.jwt.io/", slides: [7, 16, 17] },
   { cat: "docs", title: "WHATWG Fetch Standard & Modelo Same-Origin", scope: "WHATWG · Especificación web",
-    claim: "Detalla cuándo el navegador adjunta cookies automáticamente (incluidas HttpOnly en fetch() same-origin) y distingue site frente a origin. Aplica en Slide 13 y Anexos A1 y A3.",
-    ref: "WHATWG Fetch / HTML [sección exacta: verificar]", slides: [12, 16, 18] },
+    claim: "Detalla cuándo el navegador adjunta cookies automáticamente (incluidas HttpOnly en fetch() same-origin) y distingue site frente a origin. Aplica en Slide 14 y Anexos A1 y A3.",
+    ref: "WHATWG Fetch / HTML [sección exacta: verificar]", slides: [13, 20, 22] },
   { cat: "docs", title: "W3C Web Cryptography API (SubtleCrypto)", scope: "W3C · Especificación",
     claim: "Interfaz del navegador empleada en el laboratorio interactivo de la Slide 7 para recalcular firmas HMAC-SHA256 en vivo. Aplica en Slide 7 (pasos 1–3).",
     ref: "W3C Web Cryptography API", slides: [6] },
   { cat: "docs", title: "Ventana temporal de Chromium sin SameSite explícito", scope: "Por confirmar · [verificar]",
     claim: "Motores basados en Chromium aplicaron un margen temporal de 2 minutos (Lax+POST) cuando SameSite se omitía; declararlo explícitamente elimina esa ambigüedad. Aplica en Slide 4 y Anexo A1.",
-    ref: "[verificar vigencia por versión de navegador]", slides: [3, 16] },
+    ref: "[verificar vigencia por versión de navegador]", slides: [3, 20] },
   { cat: "guides", title: "OWASP Session Management Cheat Sheet", scope: "OWASP · Guía de referencia",
-    claim: "Recomienda cookies opacas con __Host-, regenerar el ID de sesión tras autenticar (anti-Fixation) y mantener permisos autoritativos en servidor. Aplica en Slides 9, 12, 14, 16 y Anexo A4.",
-    ref: "OWASP Cheat Sheet Series · Session Management", slides: [0, 8, 11, 13, 15, 19, 20] },
+    claim: "Recomienda cookies opacas con __Host-, regenerar el ID de sesión tras autenticar (anti-Fixation) y mantener permisos autoritativos en servidor. Aplica en Slides 10, 13, 15, 17, 20 y Anexo A4.",
+    ref: "OWASP Cheat Sheet Series · Session Management", slides: [0, 9, 12, 14, 16, 19, 23, 24] },
   { cat: "guides", title: "OWASP Cross-Site Scripting (XSS) Prevention", scope: "OWASP · Guía de referencia",
-    claim: "Indica codificación contextual de salida y Content-Security-Policy (CSP) como mitigación primaria ante XSS; HttpOnly solo es contención secundaria. Aplica en Slide 11 y Anexo A3.",
-    ref: "OWASP Cheat Sheet Series · XSS Prevention", slides: [10, 18, 20] },
+    claim: "Indica codificación contextual de salida y Content-Security-Policy (CSP) como mitigación primaria ante XSS; HttpOnly solo es contención secundaria. Aplica en Slide 12 y Anexo A3.",
+    ref: "OWASP Cheat Sheet Series · XSS Prevention", slides: [11, 22, 24] },
   { cat: "guides", title: "Modelo comparativo: Cookie opaca vs. JWT + Refresh", scope: "Criterio de arquitectura",
-    claim: "Cookie opaca revoca al instante (0 s) con 1 consulta/petición a Redis; JWT corto (5–15 min) + Refresh rotado evita DB en APIs acotando la exposición. Aplica en Slides 1, 3, 10 y Anexos A2 y A4.",
-    ref: "Síntesis técnica del módulo (Slides 3, 10 y A2)", slides: [0, 2, 9, 17, 19, 20] },
+    claim: "Cookie opaca revoca al instante (0 s) con 1 consulta/petición a Redis; JWT corto (5–15 min) + Refresh rotado evita DB en APIs acotando la exposición. Aplica en Slides 1, 3, 11, 20 y Anexos A2 y A4.",
+    ref: "Síntesis técnica del módulo (Slides 3, 11 y A2)", slides: [0, 2, 10, 19, 21, 23, 24] },
   { cat: "limits", title: "Path= no aísla aplicaciones en el mismo origen", scope: "Limitación · Same-Origin DOM",
     claim: "Restringir Path=/app reduce tráfico innecesario, pero un XSS en /blog del mismo origen puede acceder al DOM de /app vía iframe. Aplica en Slide 5 (Path).",
     ref: "Modelo de seguridad Same-Origin", slides: [4] },
   { cat: "limits", title: "SameSite evalúa site (eTLD+1), no subdominios", scope: "Limitación · Frontera de confianza",
     claim: "Un subdominio comprometido (evil.ejemplo.com) cuenta como same-site para app.ejemplo.com; exige token anti-CSRF, __Host- y validar Origin. Aplica en Slide 5 (Domain) y Anexo A1 (caso 3).",
-    ref: "IETF draft rfc6265bis · Definición de site", slides: [4, 16] },
+    ref: "IETF draft rfc6265bis · Definición de site", slides: [4, 20] },
   { cat: "limits", title: "HttpOnly no bloquea acciones in-session ni protege localStorage", scope: "Limitación · Contención",
-    claim: "HttpOnly oculta document.cookie a JS pero un XSS sigue ejecutando fetch() en la sesión abierta; guardar JWT en localStorage los expone directamente. Aplica en Slides 9, 11 y Anexo A3.",
-    ref: "Anexo A3 · Alcance de HttpOnly", slides: [8, 10, 18] },
+    claim: "HttpOnly oculta document.cookie a JS pero un XSS sigue ejecutando fetch() en la sesión abierta; guardar JWT en localStorage los expone directamente. Aplica en Slides 10, 12 y Anexo A3.",
+    ref: "Anexo A3 · Alcance de HttpOnly", slides: [9, 11, 22] },
   { cat: "limits", title: "Supuesto de revocación en calculadora JWT", scope: "Supuesto del modelo · Anexo A2",
-    claim: "La ventana máxima de abuso equivale al TTL restante (exp) asumiendo que no se rotan claves globales ni se consulta una denylist en cada API. Aplica en Slides 6, 10 y Anexo A2.",
-    ref: "Supuesto explícito del simulador (Anexo A2)", slides: [5, 9, 17] }
+    claim: "La ventana máxima de abuso equivale al TTL restante (exp) asumiendo que no se rotan claves globales ni se consulta una denylist en cada API. Aplica en Slides 6, 11 y Anexo A2.",
+    ref: "Supuesto explícito del simulador (Anexo A2)", slides: [5, 10, 21] }
 ];
 
 /* ---------- Datos de sustento académico (Qué / Cómo / Por qué + Q&A) ---------- */
@@ -824,6 +1175,7 @@ const WHY = {
   s5: { kind: "fact", src: "Hecho · RFC 6265 / draft rfc6265bis", text: "Cada bandera cierra una superficie específica; Max-Age caduca en cliente, pero el servidor debe validar su propia expiración." },
   s6: { kind: "fact", src: "Hecho · RFC 7519", text: "La firma criptográfica permite validar autenticidad e integridad localmente sin consultar una base de sesiones central." },
   s7: { kind: "fact", src: "Hecho · RFC 7515", text: "Base64URL solo codifica para transporte HTTP; la integridad depende exclusivamente de verificar la firma (JWS)." },
+  sjwt: { kind: "fact", src: "Hecho · RFC 7515 / 7519", text: "La firma no oculta el contenido; sin verificación de firma en el servidor, cambiar \"sub\" es trivial." },
   s8: { kind: "fact", src: "Hecho · RFC 7518", text: "En criptografía simétrica (HS256) verificar implica poder firmar; en asimétrica (RS256) separar llaves contiene el daño." },
   s9: { kind: "fact", src: "Hecho · OWASP", text: "Todo lo accesible desde JavaScript (localStorage) queda expuesto ante XSS; HttpOnly aísla el token pero activa el envío automático." },
   s10: { kind: "assump", src: "Criterio · RFC 8725", text: "Un JWT válido no se invalida solo al hacer logout; en producción se combina access token corto con refresh token rotado." },
@@ -891,6 +1243,14 @@ const NOTES = {
     q: "¿Entonces nunca se debe poner el user ID o el rol en un JWT?",
     a: "Sí se pueden poner datos no sensibles (sub, role, exp) porque están protegidos contra manipulación por la firma; lo que nunca va son contraseñas o secretos."
   },
+  sjwt: {
+    que: "Anatomía de un JWT real RS256 emitido por el entorno de práctica: Header (kid, alg), Payload (iss, exp, sub) y Signature.",
+    como: "Al decodificar los dos primeros segmentos en Base64URL se lee todo el JSON; el tercer segmento solo protege cambios si el servidor verifica la firma RSA.",
+    por: "La firma no cifra el payload: si la API omite verify() sobre la firma recibida, alterar sub a administrator funciona aunque la firma pertenezca al payload original.",
+    ev: [["Hecho · RFC 7515 / 7519", "Base64URL es codificación abierta; la integridad depende del verificador en servidor."]],
+    q: "¿Por qué jwt.io puede mostrar el contenido sin tener la clave privada?",
+    a: "Porque Header y Payload están simplemente codificados en Base64URL; la clave solo se necesita para generar o verificar la firma criptográfica."
+  },
   s8: {
     que: "Comparación entre firma simétrica (HS256) y asimétrica (RS256/ES256).",
     como: "Si una API verificadora se compromete, con HS256 el atacante roba K y firma tokens admin; con RS256 solo obtiene la llave pública.",
@@ -956,12 +1316,36 @@ const NOTES = {
     a: "Si el servidor acepta HS256 usando la clave pública RSA como secreto HMAC, el atacante (que conoce la pública) firma tokens válidos. La lista blanca fija lo bloquea."
   },
   s16: {
-    que: "Cierre del módulo principal y síntesis de cuatro reglas operativas antes del laboratorio.",
-    como: "Regenerar ID al autenticar, fijar banderas de cookie, mantener autoridad en servidor y validar estrictamente cada JWT.",
-    por: "La defensa en profundidad combina múltiples controles independientes para que un solo fallo no comprometa la sesión.",
-    ev: [["Hecho · OWASP", "Las cuatro reglas sintetizan controles del OWASP Session Management Cheat Sheet y RFC 8725."]],
-    q: "¿Cuál es el error más frecuente en proyectos reales?",
-    a: "Confiar en un único control (p. ej. solo HttpOnly o solo SameSite) u olvidar configurar rotación de ID y expiración en producción."
+    que: "Enunciado oficial del laboratorio en PortSwigger Web Security Academy, límites de jwt.io y mapa visual de las 3 etapas objetivo.",
+    como: "Entrega acceso directo al entorno y resume el flujo wiener:peter → JWT sub: administrator → /admin/delete?username=carlos.",
+    por: "Permite que cada estudiante entienda la meta exacta antes de pasar a la solución interactiva en Slide 18.",
+    ev: [["Hecho · PortSwigger", "Lab: jwt-authentication-bypass-via-unverified-signature."]],
+    q: "¿Por qué advertir no pegar tokens reales en jwt.io?",
+    a: "Aunque decodifica en navegador, pegar tokens productivos en herramientas externas es mala práctica; además jwt.io no re-firma sin clave privada."
+  },
+  s18: {
+    que: "Simulador interactivo en 4 pasos (Burp/Proxy o CyberChef + DevTools) con diagrama Cliente ↔ Servidor Lab, hotspots y mini-comprobador.",
+    como: "wiener:peter → inspeccionar cookie session → cambiar sub a administrator conservando firma → /admin y /admin/delete?username=carlos.",
+    por: "Muestra en vivo qué parte de la petición se modifica y por qué la ausencia de verify() deja pasar la escalada.",
+    ev: [["Hecho · PortSwigger", "El backend decodifica Base64URL sin validar criptográficamente el tercer segmento."]],
+    q: "¿Cómo lo resuelven alumnos en Windows sin Burp Suite instalado?",
+    a: "Con CyberChef (From/To Base64URL) para editar el segundo segmento y DevTools → Application → Cookies para guardar la cookie modificada."
+  },
+  s19: {
+    que: "Mapa visual de 3 nodos para cinco variantes reales de ataque en JWT (firma no verificada, alg:none, RS256→HS256, clave débil y kid injection).",
+    como: "Cada pestaña enlaza Token alterado → Validación fallida en servidor → Mitigación específica sin mezclar textos.",
+    por: "Generaliza la lección del laboratorio hacia el catálogo completo de errores de verificación recogidos en RFC 8725.",
+    ev: [["Hecho · RFC 8725 / PortSwigger", "Fijar algoritmo, validar firma y restringir kid en lista cerrada neutralizan las 5 variantes."]],
+    q: "¿Basta con validar la firma para quedar protegido?",
+    a: "No: también debes fijar algoritmo permitido en servidor, usar entropía suficiente, validar kid sin rutas/SQL y comprobar exp, iss y aud."
+  },
+  s20: {
+    que: "Diapositiva de cierre del Grupo 5 con resumen transversal del tema y acceso directo a los anexos Q&A (A1–A5) e Índice.",
+    como: "Conecta los tres bloques principales con las cinco fichas interactivas de defensa colocadas inmediatamente después en la secuencia.",
+    por: "Permite cerrar la exposición de forma sobria y pasar sin fricción a la ronda de preguntas del jurado o curso.",
+    ev: [["Hecho · OWASP / IETF", "Síntesis sustentada en RFC 9110, RFC 6265/bis, RFC 7515/7518/7519/8725 y OWASP Session Management."]],
+    q: "¿Por qué ubicar los anexos después de la diapositiva de cierre?",
+    a: "Mantiene un final claro en la Slide 20 para la exposición principal y deja A1–A5 accesibles en secuencia o mediante el botón superior."
   },
   a1: {
     que: "Excepciones y límites reales de SameSite=Lax frente a CSRF.",
@@ -1581,6 +1965,54 @@ const HOTSPOTS = {
     meaning: "Permite leer almacenamiento accesible (localStorage, cookie sin HttpOnly) y actuar dentro de la sesión.",
     implication: "La mitigación raíz es escape contextual + CSP; HttpOnly solo evita exfiltrar el valor bruto de la cookie.",
     rel: ["httponly", "bearer"]
+  },
+  "jwt-kid": {
+    chip: "Header (kid + RS256)", tag: "Segmento 1 · Base64URL",
+    title: "Header: {\"kid\":\"19788682-…\",\"alg\":\"RS256\"}",
+    where: "Primer segmento del JWT antes del primer punto; declara metadatos para el verificador.",
+    meaning: "Identifica la clave pública esperada mediante kid y especifica firma asimétrica RSA-SHA256 (RS256).",
+    implication: "Nunca confíes ciegamente en alg ni uses kid sin validar lista blanca (riesgo de confusión RS256→HS256 o path traversal).",
+    rel: ["jwt-pay", "jwt-sig", "alg"]
+  },
+  "jwt-pay": {
+    chip: "Payload (claims)", tag: "Segmento 2 · Base64URL legible",
+    title: "Payload: {\"iss\":\"portswigger\",\"exp\":1798862376,\"sub\":\"administrator\"}",
+    where: "Segundo segmento entre puntos; viaja en Base64URL abierto en la cookie o cabecera Bearer.",
+    meaning: "Transporta emisor (iss), expiración UNIX (exp) y sujeto/identidad (sub) de forma legible para cualquiera, sin cifrar.",
+    implication: "Si el servidor no verifica la firma, editar sub a administrator es trivial aunque no conozcas la clave privada.",
+    rel: ["jwt-sig", "jwt-kid", "exp"]
+  },
+  "jwt-sig": {
+    chip: "Signature (RSA)", tag: "Segmento 3 · Integridad condicionada",
+    title: "Signature: firma criptográfica RSA",
+    where: "Tercer segmento del token calculado sobre header.payload con la clave privada del emisor.",
+    meaning: "Garantiza integridad y autenticidad únicamente si el servidor ejecuta verify() contra su clave pública antes de aceptar claims.",
+    implication: "No oculta el contenido del payload; si el endpoint omite verificarla, incluso bytes de firma antiguos pasan.",
+    rel: ["jwt-pay", "401", "alg"]
+  },
+  "lab-cookie": {
+    chip: "Cookie session", tag: "Hotspot Lab · Transporte",
+    title: "Cookie session del laboratorio",
+    where: "Almacenada en el navegador tras POST /login y reenviada en cada petición HTTP al lab.",
+    meaning: "Contiene el JWT de sesión completo; en Burp Inspector o DevTools → Application → Cookies es editable.",
+    implication: "Como reside en cliente, cambiar su contenido solo falla si el servidor comprueba la firma al recibirla.",
+    rel: ["lab-sub", "lab-sig", "cookie"]
+  },
+  "lab-sub": {
+    chip: "Payload sub", tag: "Hotspot Lab · Claim de identidad",
+    title: "Claim sub (wiener → administrator)",
+    where: "Segundo segmento Base64URL del token dentro de la cookie session.",
+    meaning: "Declara el usuario activo autenticado; el servidor usa sub para decidir si autoriza /admin.",
+    implication: "Base64URL se decodifica y re-codifica sin claves; editar sub sin re-firmar solo funciona si falta verify().",
+    rel: ["lab-sig", "lab-cookie", "jwt-pay"]
+  },
+  "lab-sig": {
+    chip: "Firma ignorada", tag: "Hotspot Lab · Fallo raíz",
+    title: "Firma ignorada en el servidor",
+    where: "Al validar la petición /admin en el backend del laboratorio PortSwigger.",
+    meaning: "El servidor extrae sub del payload JSON sin ejecutar verify() sobre los bytes de la firma RSA.",
+    implication: "Conservar la firma original de wiener pasa la validación; exigir verify() con RS256 fijo lo bloquea.",
+    rel: ["lab-sub", "401", "alg"]
   }
 };
 const SLIDE_HS = {
@@ -1650,7 +2082,7 @@ function closeHotspots() {
 }
 function openHotspot(el, key) {
   if (!HOTSPOTS[key]) return;
-  const box = el.closest(".fig-stage, .cover-svg-box");
+  const box = el.closest(".fig-stage, .cover-svg-box, .anat-box");
   if (!box) return;
   closeHotspots();
   const pop = box.querySelector(".hs-pop");
@@ -1900,7 +2332,7 @@ function mountAnexos() {
       <div class="seg"><button type="button" class="${sA1==="post"?"on prot":""}" data-k="post">1. POST cross-site</button>
         <button type="button" class="${sA1==="get"?"on vuln":""}" data-k="get">2. GET con mutación</button>
         <button type="button" class="${sA1==="sub"?"on vuln":""}" data-k="sub">3. Subdominio comprometido</button></div>
-      <button type="button" class="btn-s" data-back-main>Volver a Slide 16</button></div>
+      <button type="button" class="btn-s" data-back-main>Volver a la exposición</button></div>
       <div class="qa-verdict ${d.cls}">
         <span class="v-lbl">Resultado observable</span>
         <div class="v-main">${d.verdict}</div>
@@ -1937,7 +2369,7 @@ function mountAnexos() {
         <button type="button" class="${strat==="deny"?"on neutral":""}" data-st="deny">JWT + Denylist</button>
         <button type="button" class="${strat==="sf"?"on prot":""}" data-st="sf">Cookie opaca</button>
       </div>
-      <button type="button" class="btn-s" data-back-main>Volver a Slide 16</button></div>
+      <button type="button" class="btn-s" data-back-main>Volver a la exposición</button></div>
       <div class="slider-row">
         <label for="ttl-rng">TTL del Access Token (exp):</label>
         <input id="ttl-rng" type="range" min="1" max="60" value="${ttl}" ${strat==="sf"||strat==="deny"?"disabled":""}>
@@ -1983,7 +2415,7 @@ function mountAnexos() {
         <button type="button" class="${sA3==="insess"?"on vuln":""}" data-v="insess">2. Acción in-session (XSS)</button>
         <button type="button" class="${sA3==="root"?"on neutral":""}" data-v="root">3. Mitigación raíz (CSP)</button>
       </div>
-      <button type="button" class="btn-s" data-back-main>Volver a Slide 16</button></div>
+      <button type="button" class="btn-s" data-back-main>Volver a la exposición</button></div>
       <div class="qa-verdict ${d.cls}">
         <span class="v-lbl">Evaluación</span>
         <div class="v-main">${d.state}</div>
@@ -2018,7 +2450,7 @@ function mountAnexos() {
         <button type="button" class="${flt==="rev"?"on prot":""}" data-f="rev">Prioridad: revocación</button>
         <button type="button" class="${flt==="api"?"on prot":""}" data-f="api">Prioridad: APIs distribuidas</button>
       </div>
-      <button type="button" class="btn-s" data-back-main>Volver a Slide 16</button></div>
+      <button type="button" class="btn-s" data-back-main>Volver a la exposición</button></div>
       <table class="qa-table"><thead><tr><th>Arquitectura</th><th>Revocación</th><th>Riesgo XSS</th><th>Riesgo CSRF</th><th>Consultas DB</th><th>Uso típico</th></tr></thead>
       <tbody>${ROWS.map(r => `<tr class="${flt!=="all"&&r.tags.includes(flt)?"hl-row":""}"><td><strong>${r.name}</strong></td><td>${r.rev}</td><td>${r.xss}</td><td>${r.csrf}</td><td>${r.db}</td><td>${r.use}</td></tr>`).join("")}</tbody></table>
       <div class="why"><strong>Criterio</strong><span class="etag assump">Interpretación</span><span>${whyTxt}</span></div>
@@ -2041,7 +2473,7 @@ function mountAnexos() {
     { cat: "cookies", q: "¿Cuándo es legítimo usar SameSite=None?", ans: "Solo en flujos cross-site necesarios (p. ej. embeds/OAuth en terceros), siempre con Secure obligatorio y token anti-CSRF.", ref: "Slide 4", go: () => 3 },
     { cat: "cookies", q: "¿HttpOnly me protege frente a XSS?", ans: "Solo frena el robo de la cookie; un script XSS sigue ejecutando fetch() desde la sesión activa. Mitigar raíz exige escape + CSP.", ref: "Anexo A3", go: () => mainCount + 2 },
     { cat: "jwt", q: "¿Cómo revocar un JWT o renovar cada 10 minutos?", ans: "Usa Access Token corto (5–15 min) + Refresh Token rotado en servidor (con detección de reuso) o cookie opaca.", ref: "Anexo A2", go: () => mainCount + 1 },
-    { cat: "jwt", q: "¿Qué pasa si el servidor acepta HS256 con clave pública RS256?", ans: "El atacante firma tokens admin con la clave pública. La defensa exige lista blanca fija de algoritmos en servidor.", ref: "Slide 15", go: () => 14 },
+    { cat: "jwt", q: "¿Qué pasa si el servidor acepta HS256 con clave pública RS256?", ans: "El atacante firma tokens admin con la clave pública. La defensa exige lista blanca fija de algoritmos en servidor.", ref: "Slide 16", go: () => 15 },
     { cat: "arch", q: "¿Conviene cookie opaca o JWT (incluidas apps móviles)?", ans: "App web clásica: cookie opaca (__Host-, HttpOnly, Secure, Lax). APIs distribuidas o móvil nativo: JWT corto con Bearer + Refresh seguro.", ref: "Anexo A4", go: () => mainCount + 3 }
   ];
   let qf = "all";
@@ -2054,7 +2486,7 @@ function mountAnexos() {
         <button type="button" class="${qf==="jwt"?"on prot":""}" data-qf="jwt">JWT / Refresh</button>
         <button type="button" class="${qf==="arch"?"on prot":""}" data-qf="arch">Arquitectura</button>
       </div>
-      <button type="button" class="btn-s" data-back-main>Volver a Slide 16</button></div>
+      <button type="button" class="btn-s" data-back-main>Volver a la exposición</button></div>
       <table class="qa-table"><thead><tr><th>Posible pregunta del público</th><th>Respuesta clave</th><th>Respaldo</th></tr></thead>
       <tbody>${list.map((r, idx) => `<tr><td><strong>${esc(r.q)}</strong></td><td>${esc(r.ans)}</td><td><button type="button" class="btn-s" data-qgo="${idx}">${esc(r.ref)} ▶</button></td></tr>`).join("")}</tbody></table>
       <div class="why"><strong>Uso en defensa</strong><span class="etag model">Guía Q&amp;A</span><span>Cada fila enlaza con la simulación o matriz correspondiente para demostrar la respuesta en vivo.</span></div>`;
@@ -2065,6 +2497,10 @@ function mountAnexos() {
 }
 
 /* ---------- Presentación ---------- */
+const ssGet = k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
+const ssSet = (k, v) => { try { sessionStorage.setItem(k, String(v)); } catch (e) {} };
+const ssDel = k => { try { sessionStorage.removeItem(k); } catch (e) {} };
+
 const slides = [...document.querySelectorAll(".slide")];
 const mainCount = slides.filter(s => s.dataset.kind === "main").length;
 const qaCount = slides.filter(s => s.dataset.kind === "qa").length;
@@ -2075,12 +2511,348 @@ slides.forEach((sl, k) => {
   if (!id || !SCENES[id]) return;
   players[k] = new Player(sl.querySelector("[data-fig]"), id, SCENES[id]);
 });
+(function mountLabSlides() {
+  /* Slide 18: Simulador interactivo + persistencia en sessionStorage (resiliente ante modo restringido) */
+  const gate = document.getElementById("s18-gate");
+  const cel = document.getElementById("s18-celebrate");
+  const skipCel = document.getElementById("s18-skip-cel");
+  const fig18 = document.getElementById("s17-fig");
+  const gateForm = document.getElementById("s18-form");
+  const gateInput = document.getElementById("s18-key");
+  const gateErr = document.getElementById("s18-err");
+  const lockBtn = document.getElementById("s18-lock-btn");
+  const LOCK_KEY = "g5_lab_unlocked";
+  const STEP_KEY = "g5_lab_step";
+  const ENV_KEY = "g5_lab_env";
+  let unlocked = ssGet(LOCK_KEY) === "1", celTimer = null, fadeTimer = null;
+
+  const nav = document.getElementById("s17-nav");
+  const stg = document.getElementById("s17-stage");
+  const info = document.getElementById("s17-info");
+  const tools = document.getElementById("s17-tools");
+  if (nav && stg && info && tools) {
+    const STEPS4 = [
+      { n: "01", lbl: "wiener:peter", state: "neutral", from: "c", to: "s",
+        msgBurp: "POST /login (wiener:peter)", msgNoBurp: "Login en navegador (wiener:peter)",
+        cHold: ["neutral", "Sin cookie aún"], sHold: ["valid", "Emite session JWT"],
+        note: "Inicia sesión como wiener:peter; el servidor responde emitiendo la cookie session con tu JWT.",
+        codeBurp: "POST /login → 302 · Set-Cookie: session=eyJraWQiOi... (sub: wiener)",
+        codeNoBurp: "Inicia sesión en el navegador → abre DevTools (F12) → Application → Cookies" },
+      { n: "02", lbl: "Cookie session", state: "ok", from: "s", to: "c",
+        msgBurp: "Inspecciona cookie session", msgNoBurp: "Copia cookie session a CyberChef",
+        cHold: ["valid", "Cookie session (sub: wiener)"], sHold: ["neutral", "Payload Base64URL legible"],
+        note: "Abre la cookie session para leer Header (kid, RS256) y Payload (sub: wiener) en Base64URL abierto.",
+        codeBurp: "Burp Inspector / JWT tab → Payload: {\"iss\":\"portswigger\",\"sub\":\"wiener\"}",
+        codeNoBurp: "CyberChef → From Base64URL sobre el 2º segmento (o jwt.io solo con este token de práctica)" },
+      { n: "03", lbl: "sub: administrator", state: "attack", from: "c", to: "s",
+        msgBurp: "Envía sub=administrator + firma vieja", msgNoBurp: "Edita session en DevTools (sub=admin)",
+        cHold: ["attack", "Payload sub: administrator"], sHold: ["attack", "Firma ignorada (sin verify)"],
+        note: "Modifica sub a administrator manteniendo la firma original: el servidor decodifica el JSON sin verificar.",
+        codeBurp: "GET /admin HTTP/1.1 · Cookie: session=<header>.<sub:administrator>.<firmaVieja>",
+        codeNoBurp: "CyberChef To Base64URL (sin '=') → pega en Application → Cookies → recarga /admin" },
+      { n: "04", lbl: "/admin → delete", state: "defense", from: "c", to: "s",
+        msgBurp: "GET /admin/delete?username=carlos", msgNoBurp: "Delete carlos en /admin → 200 OK",
+        cHold: ["attack", "Cookie session (admin)"], sHold: ["attack", "200 OK · Firma ignorada"],
+        note: "Acceso concedido a /admin y usuario carlos eliminado. Comprueba abajo las 3 claves con la clase.",
+        codeBurp: "", codeNoBurp: "" }
+    ];
+    const savedStep = Number(ssGet(STEP_KEY));
+    let si = savedStep >= 1 && savedStep <= 4 ? savedStep - 1 : 0;
+    const savedEnv = ssGet(ENV_KEY);
+    let tm = savedEnv === "no-burp" ? "no-burp" : "burp";
+    const saveLabState = () => { ssSet(STEP_KEY, si + 1); ssSet(ENV_KEY, tm); };
+    const qz = { claim: "", cause: "", fix: "" };
+    const ANS = { claim: "sub", cause: "noverify", fix: "verify_rs256" };
+    nav.innerHTML = STEPS4.map((s, idx) => `<button type="button" class="step4-btn" data-s4="${idx}"><small>Paso ${s.n}</small><strong>${esc(s.lbl)}</strong></button>`).join("");
+
+    function drawS17Svg(anim) {
+      const s = STEPS4[si], W = 680, ay = 10, ah = 114, lane = 190, ybot = ay + ah;
+      const cX = 22, sX = 448, aw = 210, x1 = s.from === "c" ? cX + aw / 2 : sX + aw / 2, x2 = s.to === "c" ? cX + aw / 2 : sX + aw / 2;
+      const col = s.state === "ok" ? ["#0D9488", "#CCFBF1", "#0F766E"] : s.state === "attack" ? ["#F0605D", "#FEE2E2", "#B42318"] : s.state === "defense" ? ["#0EA5A4", "#CFFAFE", "#0E7490"] : ["#2563EB", "#DBEAFE", "#1D4ED8"];
+      const cCol = HOLD[s.cHold[0]] || HOLD.neutral, sCol = HOLD[s.sHold[0]] || HOLD.neutral;
+      const cBadge = fit(s.cHold[1], aw - 32, 11.5, 9.5, 700, MONO), sBadge = fit(s.sHold[1], aw - 32, 11.5, 9.5, 700, MONO);
+      const mTxt = tm === "burp" ? s.msgBurp : s.msgNoBurp;
+      const mf = fit(mTxt, 250, 12.5, 10, 700, MONO), mw = tw(mf.t, mf.s, 700, MONO) + 26, mid = (x1 + x2) / 2, py = lane - 46;
+      const d = `M${x1} ${ybot} V${lane} H${x2} V${ybot + 10}`;
+      const cSub = tm === "burp" ? "Navegador + Burp Proxy" : "Navegador + DevTools";
+      const cls = anim && !reduced ? ' class="flow-anim"' : "";
+      const pulseC = anim && !reduced && s.to === "c" ? `<rect class="node-pulse" x="${cX - 2}" y="${ay - 2}" width="${aw + 4}" height="${ah + 4}" rx="10" fill="none" stroke="#2563EB" stroke-width="2"/>` : "";
+      const pulseS = anim && !reduced && s.to === "s" ? `<rect class="node-pulse" x="${sX - 2}" y="${ay - 2}" width="${aw + 4}" height="${ah + 4}" rx="10" fill="none" stroke="${s.state === "attack" ? "#F0605D" : "#047857"}" stroke-width="2"/>` : "";
+      const cHs = si >= 1 ? "lab-cookie" : "";
+      const mHs = si >= 2 ? "lab-sub" : "lab-cookie";
+      const sHs = si >= 2 ? "lab-sig" : "";
+      const rail = [
+        { k: "lab-cookie", l: "Cookie session", w: 128 },
+        { k: "lab-sub", l: "Payload sub", w: 112 },
+        { k: "lab-sig", l: "Firma ignorada", w: 128 }
+      ];
+      let rx = (W - (128 + 112 + 128 + 20)) / 2, railSvg = "";
+      rail.forEach(it => {
+        railSvg += `<g class="hs hs-chip" data-hs="${it.k}" role="button" tabindex="0" aria-label="Inspeccionar ${it.l}">
+          <rect x="${rx}" y="220" width="${it.w}" height="24" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+          <circle cx="${rx + 11}" cy="232" r="2.8" fill="#2563EB"/>
+          <text data-box="${rx},220,${it.w},24" x="${rx + 18 + (it.w - 22) / 2}" y="235.8" text-anchor="middle" font-size="11" font-weight="700" fill="#334155" font-family="${MONO}">${it.l}</text>
+        </g>`;
+        rx += it.w + 10;
+      });
+      stg.innerHTML = `<svg viewBox="0 0 ${W} 252" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Flujo laboratorio paso ${si + 1}">
+        ${pulseC}<rect x="${cX}" y="${ay}" width="${aw}" height="${ah}" rx="8" fill="#fff" stroke="#2563EB" stroke-width="${s.from === "c" || s.to === "c" ? 2.2 : 1.3}"/>
+        <text data-box="${cX},${ay},${aw},${ah}" x="${cX + 14}" y="${ay + 30}" font-size="16" font-weight="800" fill="#1D4ED8" font-family="${SANS}">Cliente</text>
+        <text data-box="${cX},${ay},${aw},${ah}" x="${cX + 14}" y="${ay + 50}" font-size="11.5" fill="#4B5563" font-family="${SANS}">${esc(cSub)}</text>
+        <g ${cHs ? `class="hs" data-hs="${cHs}" role="button" tabindex="0"` : ""}>
+          <rect class="hs-bg" x="${cX + 14}" y="${ay + 68}" width="${aw - 28}" height="32" rx="5" fill="${cCol[0]}" stroke="${cCol[1]}" stroke-width="1.2"/>
+          ${cHs ? `<circle cx="${cX + aw - 21}" cy="${ay + 75}" r="2.4" fill="${cCol[2]}"/>` : ""}
+          <text data-box="${cX + 14},${ay + 68},${aw - 28},32" x="${cX + aw / 2}" y="${ay + 88}" text-anchor="middle" font-size="${cBadge.s}" font-weight="700" fill="${cCol[2]}" font-family="${MONO}">${esc(cBadge.t)}</text>
+        </g>
+
+        ${pulseS}<rect x="${sX}" y="${ay}" width="${aw}" height="${ah}" rx="8" fill="#fff" stroke="${s.state === "attack" && si >= 2 ? "#F0605D" : "#047857"}" stroke-width="${s.to === "s" ? 2.2 : 1.3}"/>
+        <text data-box="${sX},${ay},${aw},${ah}" x="${sX + 14}" y="${ay + 30}" font-size="16" font-weight="800" fill="#065F46" font-family="${SANS}">Servidor Lab</text>
+        <text data-box="${sX},${ay},${aw},${ah}" x="${sX + 14}" y="${ay + 50}" font-size="11.5" fill="#4B5563" font-family="${SANS}">PortSwigger · JWT</text>
+        <g ${sHs ? `class="hs" data-hs="${sHs}" role="button" tabindex="0"` : ""}>
+          <rect class="hs-bg" x="${sX + 14}" y="${ay + 68}" width="${aw - 28}" height="32" rx="5" fill="${sCol[0]}" stroke="${sCol[1]}" stroke-width="1.2"/>
+          ${sHs ? `<circle cx="${sX + aw - 21}" cy="${ay + 75}" r="2.4" fill="${sCol[2]}"/>` : ""}
+          <text data-box="${sX + 14},${ay + 68},${aw - 28},32" x="${sX + aw / 2}" y="${ay + 88}" text-anchor="middle" font-size="${sBadge.s}" font-weight="700" fill="${sCol[2]}" font-family="${MONO}">${esc(sBadge.t)}</text>
+        </g>
+
+        <g${cls}>
+          <path d="M${x1} ${ybot} V${lane} H${x2} V${ybot + 4}" fill="none" stroke="#E2E8F0" stroke-width="1.4" stroke-dasharray="4 4"/>
+          <path d="${d}" fill="none" stroke="${col[0]}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+          ${anim && !reduced ? `<path class="flow-pulse" d="${d}" fill="none" stroke="#FFFFFF" stroke-opacity="0.72" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` : ""}
+          <polygon points="${x2},${ybot} ${x2 - 8},${ybot + 13} ${x2 + 8},${ybot + 13}" fill="${col[0]}"/>
+          <g class="hs" data-hs="${mHs}" role="button" tabindex="0">
+            <rect class="hs-bg" x="${mid - mw / 2}" y="${py}" width="${mw}" height="32" rx="6" fill="${col[1]}" stroke="${col[0]}" stroke-width="1.3"/>
+            <circle cx="${mid + mw / 2 - 7}" cy="${py + 7}" r="2.4" fill="${col[2]}"/>
+            <text data-box="${mid - mw / 2},${py},${mw},32" x="${mid}" y="${py + 20}" text-anchor="middle" font-size="${mf.s}" font-weight="700" fill="${col[2]}" font-family="${MONO}">${esc(mf.t)}</text>
+          </g>
+        </g>
+        <g class="hs-rail">${railSvg}</g>
+      </svg><div class="hs-hint">Haz clic en una etiqueta para ver su rol</div><div class="hs-pop" role="dialog" aria-modal="false" hidden></div>`;
+    }
+
+    function quizHtml() {
+      const clsFor = (k) => !qz[k] ? "" : (qz[k] === ANS[k] ? "q-ok" : "q-bad");
+      const score = ["claim", "cause", "fix"].filter(k => qz[k] === ANS[k]).length;
+      const doneAll = qz.claim && qz.cause && qz.fix;
+      const resCls = !doneAll ? "" : (score === 3 ? "ok" : "bad");
+      const resTxt = !doneAll ? "Selecciona las 3 respuestas para validar con el curso" : (score === 3 ? "3 / 3 correcto · causa y mitigación validadas ✓" : `${score} / 3 correcto · revisa las opciones en rojo`);
+      return `<div class="lab-quiz" id="s17-quiz">
+        <div class="lab-q-col ${clsFor("claim")}"><label for="qz-claim">1. Claim alterado</label><select id="qz-claim" data-qz="claim">
+          <option value="">Elegir...</option><option value="alg">alg (Header)</option><option value="sub">sub → administrator</option><option value="iss">iss → portswigger</option></select></div>
+        <div class="lab-q-col ${clsFor("cause")}"><label for="qz-cause">2. Causa raíz</label><select id="qz-cause" data-qz="cause">
+          <option value="">Elegir...</option><option value="httponly">Falta HttpOnly</option><option value="noverify">Omite verify() de firma</option><option value="base64">Base64URL es lento</option></select></div>
+        <div class="lab-q-col ${clsFor("fix")}"><label for="qz-fix">3. Mitigación</label><select id="qz-fix" data-qz="fix">
+          <option value="">Elegir...</option><option value="verify_rs256">verify() + RS256 fijo</option><option value="strip">Quitar segmento firma</option><option value="encrypt">Ocultar en localStorage</option></select></div>
+        <div class="lab-q-res ${resCls}"><span>Mini-comprobador en vivo (Paso 4)</span><span>${resTxt}</span></div>
+      </div>`;
+    }
+
+    function drawS17(anim) {
+      closeHotspots();
+      const s = STEPS4[si];
+      nav.querySelectorAll("[data-s4]").forEach((b, idx) => b.classList.toggle("on", idx === si));
+      tools.querySelectorAll("[data-s17tool]").forEach(b => b.classList.toggle("on", b.dataset.s17tool === tm));
+      saveLabState();
+      drawS17Svg(anim);
+      const sideSum = document.getElementById("s18-side-summary");
+      if (sideSum) {
+        sideSum.innerHTML = `<span class="side-step-k">Paso ${si + 1} de 4 · ${tm === "burp" ? "Burp / Proxy" : "Sin Burp"}</span>
+          <strong>${esc(s.lbl)}</strong>
+          <p>${esc(s.note)}</p>`;
+      }
+      const stLbl = si === 3 ? "COMPLETADO · PASO 4 DE 4" : `PASO ${si + 1} DE 4`;
+      const codeTxt = tm === "burp" ? s.codeBurp : s.codeNoBurp;
+      info.innerHTML = `<div class="banner ${s.state}"><span class="st-lbl">${stLbl}</span><span class="note">${esc(s.note)}</span></div>`
+        + (si === 3 ? quizHtml() : `<div class="codecard"><div class="tag">${tm === "burp" ? "Burp / petición HTTP" : "Sin Burp (CyberChef + DevTools)"}</div><pre>${esc(codeTxt)}</pre></div>`);
+      if (si === 3) {
+        ["claim", "cause", "fix"].forEach(k => { const sel = info.querySelector(`[data-qz="${k}"]`); if (sel) sel.value = qz[k]; });
+      }
+      document.getElementById("s17-num").textContent = `Paso ${si + 1} de 4`;
+      document.getElementById("s17-bar").style.width = `${((si + 1) / 4) * 100}%`;
+      document.getElementById("s17-prev").disabled = si === 0;
+      document.getElementById("s17-next").disabled = si === 3;
+    }
+
+    function updateQuizState() {
+      const qEl = document.getElementById("s17-quiz");
+      if (!qEl) return;
+      ["claim", "cause", "fix"].forEach(k => {
+        const col = qEl.querySelector(`[data-qz="${k}"]`).closest(".lab-q-col");
+        col.classList.remove("q-ok", "q-bad");
+        if (qz[k]) col.classList.add(qz[k] === ANS[k] ? "q-ok" : "q-bad");
+      });
+      const score = ["claim", "cause", "fix"].filter(k => qz[k] === ANS[k]).length;
+      const doneAll = qz.claim && qz.cause && qz.fix;
+      const resEl = qEl.querySelector(".lab-q-res");
+      resEl.className = "lab-q-res" + (!doneAll ? "" : (score === 3 ? " ok" : " bad"));
+      resEl.lastElementChild.textContent = !doneAll ? "Selecciona las 3 respuestas para validar con el curso" : (score === 3 ? "3 / 3 correcto · causa y mitigación validadas ✓" : `${score} / 3 correcto · revisa las opciones en rojo`);
+    }
+
+    function clearCelTimers() { clearTimeout(celTimer); clearTimeout(fadeTimer); }
+    function finishReveal() {
+      clearCelTimers();
+      if (cel) { cel.hidden = true; cel.classList.remove("fading"); }
+      applyGate(false);
+    }
+
+    function applyGate(focusInput) {
+      closeHotspots();
+      clearCelTimers();
+      if (cel) { cel.hidden = true; cel.classList.remove("fading"); }
+      if (gate) gate.hidden = unlocked;
+      if (fig18) fig18.hidden = !unlocked;
+      if (unlocked) {
+        drawS17(false);
+      } else {
+        const sideSum = document.getElementById("s18-side-summary");
+        if (sideSum) {
+          sideSum.innerHTML = `<span class="side-step-k">Bloqueada durante la práctica</span>
+            <strong>Solución oculta</strong>
+            <p>Ingresa la clave del expositor en el panel derecho para habilitar el simulador.</p>`;
+        }
+        if (focusInput && gateInput) gateInput.focus();
+      }
+    }
+
+    if (skipCel) skipCel.addEventListener("click", finishReveal);
+
+    if (gateForm && gateInput) {
+      gateForm.addEventListener("submit", e => {
+        e.preventDefault();
+        if (gateInput.value.trim() === "Users") {
+          unlocked = true;
+          ssSet(LOCK_KEY, "1");
+          if (gateErr) { gateErr.hidden = true; gateErr.textContent = ""; }
+          gateInput.value = "";
+          if (reduced || !cel) {
+            finishReveal();
+          } else {
+            clearCelTimers();
+            if (gate) gate.hidden = true;
+            if (fig18) fig18.hidden = true;
+            cel.classList.remove("fading");
+            cel.hidden = false;
+            const sideSum = document.getElementById("s18-side-summary");
+            if (sideSum) {
+              sideSum.innerHTML = `<span class="side-step-k">Acceso habilitado</span>
+                <strong>Preparando recorrido</strong>
+                <p>Solución del laboratorio lista para recorrer.</p>`;
+            }
+            celTimer = setTimeout(() => {
+              cel.classList.add("fading");
+              fadeTimer = setTimeout(finishReveal, 220);
+            }, 1100);
+          }
+        } else {
+          if (gateErr) {
+            gateErr.textContent = "Clave incorrecta. Solicítala al expositor.";
+            gateErr.hidden = false;
+          }
+          gateInput.select();
+          gateInput.focus();
+        }
+      });
+    }
+    if (lockBtn) {
+      lockBtn.addEventListener("click", () => {
+        unlocked = false;
+        ssDel(LOCK_KEY);
+        if (gateErr) { gateErr.hidden = true; gateErr.textContent = ""; }
+        applyGate(true);
+      });
+    }
+
+    info.addEventListener("change", e => {
+      const sel = e.target.closest("[data-qz]");
+      if (sel) { qz[sel.dataset.qz] = sel.value; updateQuizState(); }
+    });
+    nav.addEventListener("click", e => { const b = e.target.closest("[data-s4]"); if (b) { si = Number(b.dataset.s4); drawS17(true); } });
+    tools.addEventListener("click", e => { const b = e.target.closest("[data-s17tool]"); if (b) { tm = b.dataset.s17tool; drawS17(true); } });
+    document.getElementById("s17-reset").onclick = () => { si = 0; drawS17(true); };
+    document.getElementById("s17-prev").onclick = () => { if (si > 0) { si--; drawS17(true); } };
+    document.getElementById("s17-next").onclick = () => { if (si < 3) { si++; drawS17(true); } };
+    applyGate(false);
+  }
+
+  /* Slide 18: Variantes JWT -> esquema mínimo SVG de 3 nodos */
+  const s19Tabs = document.getElementById("s19-tabs");
+  const s19Stage = document.getElementById("s19-stage");
+  const s19Info = document.getElementById("s19-info");
+  if (s19Tabs && s19Stage && s19Info) {
+    const V3 = {
+      unverified: {
+        n1t: "Token alterado", n1a: "sub = administrator", n1b: "Conserva firma vieja",
+        n2t: "Validación fallida", n2a: "Omitió verify()", n2b: "Solo decodifica JSON",
+        n3t: "Mitigación", n3a: "verify() obligatorio", n3b: "Rechaza si firma ≠",
+        note: "El servidor confía en los claims decodificados sin comprobar criptográficamente el tercer segmento.",
+        code: "verify(token, publicKey, { algorithms: ['RS256'] })  // nunca omitir firma"
+      },
+      none: {
+        n1t: "Token alterado", n1a: "alg: \"none\" sin firma", n1b: "Conserva punto final",
+        n2t: "Validación fallida", n2a: "Obedece al header", n2b: "Salta firma con alg=none",
+        n3t: "Mitigación", n3a: "Whitelist fija en API", n3b: "Prohibir alg: \"none\"",
+        note: "Cuando el verificador respeta alg: \"none\" del cliente, omite por completo la comprobación de integridad.",
+        code: "Header: {\"alg\":\"none\"}  →  bloqueado al fijar algorithms: ['RS256']"
+      },
+      confusion: {
+        n1t: "Token alterado", n1a: "alg: HS256 + pubKey", n1b: "Firma con clave pública",
+        n2t: "Validación fallida", n2a: "Mezcla tipo de clave", n2b: "Usa RSA pubKey en HMAC",
+        n3t: "Mitigación", n3a: "Fijar alg asimétrico", n3b: "Separar claves HMAC/RSA",
+        note: "El atacante aprovecha la clave pública de /jwks.json como secreto simétrico HS256 si el backend no fija RS256.",
+        code: "Fijar algorithms=['RS256'] evita interpretar la clave pública como secreto simétrico"
+      },
+      weak: {
+        n1t: "Token alterado", n1a: "Secreto hallado offline", n1b: "Firma token admin real",
+        n2t: "Validación fallida", n2a: "Clave HS256 predecible", n2b: "Fuerza bruta sin límite",
+        n3t: "Mitigación", n3a: "Entropía ≥ 256 bits", n3b: "O migrar a RS256/EdDSA",
+        note: "Un secreto HMAC corto permite extraer la clave offline con diccionario y forjar firmas indistinguibles.",
+        code: "hashcat -m 16500 jwt.txt wordlist  →  mitigado con 32 bytes CSPRNG o RS256"
+      },
+      kid: {
+        n1t: "Token alterado", n1a: "kid = ../../dev/null", n1b: "O payload SQLi en kid",
+        n2t: "Validación fallida", n2a: "Ruta o SQL dinámico", n2b: "Lee archivo vacío / falso",
+        n3t: "Mitigación", n3a: "Mapa cerrado de kid", n3b: "Sin rutas ni SQL directo",
+        note: "Construir rutas de archivo o consultas SQL directamente desde header.kid deja elegir la clave de verificación.",
+        code: "ALLOWED_KEYS[header.kid] || throw Unauthorized  // validar contra diccionario fijo"
+      }
+    };
+    let vk = "unverified";
+    function drawS19() {
+      const d = V3[vk] || V3.unverified;
+      s19Tabs.querySelectorAll("[data-s19v]").forEach(b => b.classList.toggle("on", b.dataset.s19v === vk));
+      const boxes = [
+        { x: 16, c: "#F0605D", f: "#FFF1F0", i: "#B42318", t: d.n1t, a: d.n1a, b: d.n1b },
+        { x: 257, c: "#D97706", f: "#FEFCE8", i: "#854D0E", t: d.n2t, a: d.n2a, b: d.n2b },
+        { x: 498, c: "#0EA5A4", f: "#F0FDFA", i: "#0E7490", t: d.n3t, a: d.n3a, b: d.n3b }
+      ];
+      let svg = "";
+      boxes.forEach((bx, idx) => {
+        const w = 206, y = 24, h = 196;
+        const fa = fit(bx.a, w - 28, 14, 11, 800, MONO), fb = fit(bx.b, w - 28, 12.5, 10.5, 500, SANS);
+        svg += `<rect x="${bx.x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#FFFFFF" stroke="${bx.c}" stroke-width="2"/>
+          <rect x="${bx.x}" y="${y}" width="${w}" height="34" rx="8" fill="${bx.f}"/>
+          <line x1="${bx.x}" y1="${y + 34}" x2="${bx.x + w}" y2="${y + 34}" stroke="${bx.c}" stroke-width="1"/>
+          <text data-box="${bx.x},${y},${w},34" x="${bx.x + w / 2}" y="${y + 22}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${bx.i}" font-family="${MONO}">${esc((idx + 1) + ". " + bx.t.toUpperCase())}</text>
+          <text data-box="${bx.x},${y + 34},${w},86" x="${bx.x + w / 2}" y="${y + 92}" text-anchor="middle" font-size="${fa.s}" font-weight="800" fill="#1B1F27" font-family="${MONO}">${esc(fa.t)}</text>
+          <line x1="${bx.x + 20}" y1="${y + 124}" x2="${bx.x + w - 20}" y2="${y + 124}" stroke="#E2E8F0" stroke-width="1"/>
+          <text data-box="${bx.x},${y + 124},${w},72" x="${bx.x + w / 2}" y="${y + 162}" text-anchor="middle" font-size="${fb.s}" font-weight="600" fill="#4B5563" font-family="${SANS}">${esc(fb.t)}</text>`;
+      });
+      svg += `<path d="M222 122 H247" fill="none" stroke="#F0605D" stroke-width="2.6"/><polygon points="256,122 246,116 246,128" fill="#F0605D"/>
+        <path d="M463 122 H488" fill="none" stroke="#0EA5A4" stroke-width="2.6"/><polygon points="497,122 487,116 487,128" fill="#0EA5A4"/>`;
+      s19Stage.innerHTML = `<svg viewBox="0 0 720 244" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Esquema de 3 nodos para variante JWT">${svg}</svg>`;
+      s19Info.innerHTML = `<div class="banner defense"><span class="st-lbl">Diagnóstico de variante</span><span class="note">${esc(d.note)}</span></div>
+        <div class="codecard"><div class="tag">Evidencia / control</div><pre>${esc(d.code)}</pre></div>`;
+    }
+    s19Tabs.addEventListener("click", e => { const b = e.target.closest("[data-s19v]"); if (b) { vk = b.dataset.s19v; drawS19(); } });
+    drawS19();
+  }
+})();
 mountAnexos();
 
 function show(k) {
   closeHotspots();
   if (players[cur]) players[cur].pause();
   cur = Math.max(0, Math.min(slides.length - 1, k));
+  ssSet("g5_slide_idx", cur);
   slides.forEach((s, j) => s.classList.toggle("active", j === cur));
   const s = slides[cur], isQa = s.dataset.kind === "qa";
   if (!isQa) lastMain = cur;
@@ -2116,6 +2888,7 @@ document.addEventListener("click", e => {
   if (jq) { show(mainCount + Number(jq.dataset.jumpQa)); return; }
   if (e.target.closest("[data-back-main]")) { show(lastMain); return; }
   if (e.target.closest("[data-open-notes]")) { openNotes("slide"); return; }
+  if (e.target.closest("[data-open-toc]")) { openToc(); return; }
 });
 document.getElementById("b-qa").onclick = e => {
   e.currentTarget.blur();
@@ -2128,8 +2901,8 @@ const tocBody = document.getElementById("toc-body");
 const dr = document.getElementById("drawer");
 const TOC_SECS = [
   { title: "01 · Fundamentos y Cookies", from: 0, to: 4 },
-  { title: "02 · Tokens JWT y Firma", from: 5, to: 9 },
-  { title: "03 · Ataques y Defensas", from: 10, to: mainCount - 1 },
+  { title: "02 · Tokens JWT y Firma", from: 5, to: 10 },
+  { title: "03 · Ataques y Defensas", from: 11, to: mainCount - 1 },
   { title: "Anexos de respaldo (Q&A)", from: mainCount, to: slides.length - 1, qa: true }
 ];
 TOC_SECS.forEach(sec => {
@@ -2278,7 +3051,9 @@ document.addEventListener("keydown", e => {
 
 /* Hash para pruebas: #s=4&i=2&v=prot&m=t o #s=17 (Anexo A1) */
 const hp = new URLSearchParams(location.hash.slice(1));
-show((+hp.get("s") || 1) - 1);
+const savedSlide = Number(ssGet("g5_slide_idx"));
+const startIdx = hp.get("s") ? (+hp.get("s") || 1) - 1 : (!location.hash.includes("audit") && Number.isInteger(savedSlide) && savedSlide >= 0 && savedSlide < slides.length ? savedSlide : 0);
+show(startIdx);
 if (hp.get("s") && players[cur]) { const p = players[cur]; if (hp.get("m")) p.mode = hp.get("m"); if (hp.get("v")) { p.variant = hp.get("v"); p.rebuild(false); } p.i = Math.max(0, (+hp.get("i") || 1) - 1); p.draw(false); }
 
 /* Auditoría de layout (slides principales + anexos Q&A) */
