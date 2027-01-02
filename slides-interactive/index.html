@@ -104,9 +104,46 @@ button{font-family:inherit;cursor:pointer}
 .bar{flex:1;height:4px;background:var(--soft);border-radius:2px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--client);transition:width .25s ease}
 
-/* SVG transición limpia sin líneas partidas */
+/* Animaciones causales y affordance de hotspots */
 .flow-anim{animation:flowIn .22s ease both}
 @keyframes flowIn{from{opacity:.25}to{opacity:1}}
+.flow-pulse{stroke-dasharray:10 14;animation:flowTravel 1.15s linear infinite}
+@keyframes flowTravel{from{stroke-dashoffset:48}to{stroke-dashoffset:0}}
+.node-pulse{animation:nodePulse 1.5s ease-out 2}
+@keyframes nodePulse{0%{opacity:.75;stroke-width:3.5}100%{opacity:0;stroke-width:11}}
+.shield-block{animation:shieldPop .36s cubic-bezier(.22,1,.36,1) both}
+@keyframes shieldPop{0%{opacity:0;transform:scale(.82)}65%{opacity:1;transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
+svg .hs{cursor:pointer;outline:none}
+svg .hs .hs-bg{transition:filter .15s,stroke-width .15s}
+svg .hs:hover .hs-bg,svg .hs:focus-visible .hs-bg{stroke-width:2;filter:brightness(.97)}
+svg .hs-chip rect{transition:background .15s,fill .15s,stroke .15s}
+svg .hs-chip:hover rect,svg .hs-chip:focus-visible rect{fill:#EFF6FF;stroke:#2563EB}
+svg .hs-chip:hover text,svg .hs-chip:focus-visible text{fill:#1D4ED8}
+[data-hs].jtok,[data-hs].vbadge{cursor:pointer}
+[data-hs].jtok:hover,[data-hs].jtok:focus-visible{box-shadow:inset 0 0 0 1.5px var(--client)}
+[data-hs].vbadge:hover,[data-hs].vbadge:focus-visible{filter:brightness(.96)}
+
+/* Popover inspector discreto dentro del lienzo (sin tapar controles) */
+.hs-pop{position:absolute;right:.45rem;bottom:.45rem;z-index:18;width:min(365px,calc(100% - .9rem));max-height:calc(100% - .9rem);overflow-y:auto;background:var(--surface);border:1px solid var(--graphite);border-radius:5px;padding:.72rem .85rem;text-align:left;box-shadow:0 2px 10px rgba(27,31,39,.09);display:flex;flex-direction:column;gap:.45rem}
+.hs-pop[hidden]{display:none}
+.hs-pop-head{display:flex;align-items:flex-start;justify-content:space-between;gap:.6rem;border-bottom:1px solid var(--line);padding-bottom:.38rem}
+.hs-pop-meta{display:flex;flex-direction:column;gap:.12rem;min-width:0}
+.hs-pop-tag{font-family:var(--mono);font-size:.63rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--client-ink)}
+.hs-pop-ttl{margin:0;font-size:.88rem;font-weight:800;color:var(--ink);line-height:1.25}
+.hs-pop-close{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px;padding:.18rem .48rem;font-size:.7rem;font-weight:700;flex-shrink:0}
+.hs-pop-close:hover{background:var(--soft)}
+.hs-pop-rows{display:flex;flex-direction:column;gap:.36rem;font-size:.78rem;line-height:1.4;color:var(--ink)}
+.hs-pop-row{display:flex;flex-direction:column;gap:.06rem}
+.hs-pop-row strong{font-family:var(--mono);font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.hs-pop-rel{display:flex;align-items:center;gap:.32rem;flex-wrap:wrap;padding-top:.32rem;border-top:1px solid var(--line)}
+.hs-pop-rel span{font-family:var(--mono);font-size:.64rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.hs-pop-rel button{border:1px solid var(--line);background:var(--bg);color:var(--client-ink);border-radius:3px;padding:.12rem .42rem;font-family:var(--mono);font-size:.68rem;font-weight:700}
+.hs-pop-rel button:hover{background:var(--client-soft);border-color:var(--client)}
+.hs-hint{position:absolute;top:.2rem;right:.35rem;font-family:var(--mono);font-size:.64rem;color:var(--muted);pointer-events:none;background:rgba(255,255,255,.88);padding:.08rem .35rem;border-radius:3px;z-index:4}
+@media (prefers-reduced-motion:reduce){
+  .flow-anim,.flow-pulse,.node-pulse,.shield-block{animation:none!important}
+  .track i,.bar i,svg .hs .hs-bg,svg .hs-chip rect{transition:none!important}
+}
 
 /* JWT (Slide 7): 3 columnas compactas alineadas token <-> payload <-> firma */
 .jwt{width:100%;display:flex;flex-direction:column;justify-content:center;gap:.85rem;padding:.15rem 0}
@@ -330,14 +367,20 @@ button{font-family:inherit;cursor:pointer}
               </g>
               <text x="54" y="88" font-size="16" font-weight="800" fill="#1D4ED8" font-family="system-ui,-apple-system,sans-serif">Cliente</text>
               <text x="54" y="110" font-size="12.5" fill="#4B5563" font-family="system-ui,-apple-system,sans-serif">Navegador · HTTP</text>
-              <rect x="54" y="132" width="126" height="28" rx="5" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
-              <text x="117" y="150.5" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1D4ED8" font-family="ui-monospace,Menlo,monospace">Cookie / token</text>
+              <g class="hs" data-hs="cookie" role="button" tabindex="0" aria-label="Inspeccionar Cookie y token">
+                <rect class="hs-bg" x="54" y="132" width="126" height="28" rx="5" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+                <circle cx="172" cy="139" r="2.6" fill="#2563EB"/>
+                <text x="117" y="150.5" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1D4ED8" font-family="ui-monospace,Menlo,monospace">Cookie / token</text>
+              </g>
 
               <!-- Canal ida y vuelta Cliente <-> Servidor -->
               <path d="M212 98 H460" fill="none" stroke="#0D9488" stroke-width="1.8"/>
               <polygon points="468,98 458,92.5 458,103.5" fill="#0D9488"/>
-              <rect x="278" y="64" width="124" height="24" rx="4" fill="#CCFBF1" stroke="#0D9488" stroke-width="1"/>
-              <text x="340" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="#0F766E" font-family="ui-monospace,Menlo,monospace">sid · JWT Bearer</text>
+              <g class="hs" data-hs="jwt" role="button" tabindex="0" aria-label="Inspeccionar sid y JWT Bearer">
+                <rect class="hs-bg" x="278" y="64" width="124" height="24" rx="4" fill="#CCFBF1" stroke="#0D9488" stroke-width="1"/>
+                <circle cx="395" cy="70" r="2.4" fill="#0F766E"/>
+                <text x="340" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="#0F766E" font-family="ui-monospace,Menlo,monospace">sid · JWT Bearer</text>
+              </g>
 
               <path d="M468 144 H220" fill="none" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="4 4"/>
               <polygon points="212,144 222,138.5 222,149.5" fill="#94A3B8"/>
@@ -353,19 +396,28 @@ button{font-family:inherit;cursor:pointer}
               </g>
               <text x="486" y="88" font-size="16" font-weight="800" fill="#065F46" font-family="system-ui,-apple-system,sans-serif">Servidor</text>
               <text x="486" y="110" font-size="12.5" fill="#4B5563" font-family="system-ui,-apple-system,sans-serif">Almacén o firma</text>
-              <rect x="486" y="132" width="136" height="28" rx="5" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
-              <text x="554" y="150.5" text-anchor="middle" font-size="11.5" font-weight="600" fill="#065F46" font-family="ui-monospace,Menlo,monospace">Redis · verify()</text>
+              <g class="hs" data-hs="redis" role="button" tabindex="0" aria-label="Inspeccionar Redis y verify()">
+                <rect class="hs-bg" x="486" y="132" width="136" height="28" rx="5" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
+                <circle cx="615" cy="139" r="2.6" fill="#047857"/>
+                <text x="554" y="150.5" text-anchor="middle" font-size="11.5" font-weight="600" fill="#065F46" font-family="ui-monospace,Menlo,monospace">Redis · verify()</text>
+              </g>
 
               <!-- Escudo de defensa interceptando vector de ataque -->
-              <text x="298" y="236" text-anchor="end" font-size="11" font-weight="600" fill="#B42318" font-family="ui-monospace,Menlo,monospace">XSS · Fixation · CSRF</text>
-              <path d="M159 246 H308" fill="none" stroke="#F0605D" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <g class="hs" data-hs="csrf" role="button" tabindex="0" aria-label="Inspeccionar XSS, Fixation y CSRF">
+                <text x="298" y="236" text-anchor="end" font-size="11" font-weight="600" fill="#B42318" font-family="ui-monospace,Menlo,monospace">XSS · Fixation · CSRF</text>
+                <path d="M159 246 H308" fill="none" stroke="#F0605D" stroke-width="1.5" stroke-dasharray="4 4"/>
+              </g>
 
               <path d="M340 218 l22 8 v17 q0 15 -22 24 q-22 -9 -22 -24 v-17z" fill="#F0FDFA" stroke="#0EA5A4" stroke-width="1.8"/>
               <path d="M332 245 l5.5 5.5 11.5-11.5" fill="none" stroke="#0EA5A4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
               <line x1="370" y1="246" x2="418" y2="246" stroke="#CBD5E1" stroke-width="1"/>
-              <text x="428" y="241" text-anchor="start" font-size="12" font-weight="700" fill="#0E7490" font-family="system-ui,-apple-system,sans-serif">Defensa en capas</text>
-              <text x="428" y="259" text-anchor="start" font-size="11" font-weight="500" fill="#4B5563" font-family="ui-monospace,Menlo,monospace">HttpOnly · SameSite · alg permitido</text>
+              <g class="hs" data-hs="httponly" role="button" tabindex="0" aria-label="Inspeccionar HttpOnly, SameSite y algoritmo permitido">
+                <text x="428" y="241" text-anchor="start" font-size="12" font-weight="700" fill="#0E7490" font-family="system-ui,-apple-system,sans-serif">Defensa en capas</text>
+                <text x="428" y="259" text-anchor="start" font-size="11" font-weight="500" fill="#4B5563" font-family="ui-monospace,Menlo,monospace">HttpOnly · SameSite · alg permitido</text>
+              </g>
             </svg>
+            <div class="hs-hint">Haz clic en los elementos resaltados para inspeccionarlos</div>
+            <div class="hs-pop" role="dialog" aria-modal="false" hidden></div>
           </div>
           <p class="cover-scope">Flujo conceptual · Detalle en Slides 02–16</p>
         </div>
@@ -976,7 +1028,7 @@ SCENES.s2 = { lab: "Repetirás /perfil sin cookie y verás el 401.",
     st("s", "c", T("¿Quién eres? → Denegado", "GET /perfil → 401"), "attack", T("Sin pulsera, el control de acceso la trata como desconocida y **niega el paso**.", "HTTP es **stateless**: sin cookie previa el servidor responde **401 Unauthorized**."), T("El servidor exige autenticación de nuevo.", "HTTP/1.1 401 Unauthorized"), { kw: T("Sin sesión previa", "401 · falta credencial"), hold: { s: H("attack", "Sin memoria de Ana", "Estado: ninguno") } })
   ] }) : ({ actors: [C, SV], steps: [
     st("c", "s", T("Soy Ana (con clave)", "POST /login"), "neutral", T("Ana se presenta con su clave para iniciar una **sesión continua**.", "El navegador envía credenciales en **POST /login** para autenticar una sola vez."), T("Primer intercambio: valida identidad una vez.", "POST /login HTTP/1.1\nHost: app.local"), { hold: { c: null, s: null } }),
-    st("s", "c", T("Pulsera nº 9f8a", "Set-Cookie: sid=9f8a"), "ok", T("El control entrega un **ticket opaco** y guarda el vínculo en su registro interno. Como la pulsera no revela permisos, **revocarla es inmediato**.", "El servidor emite una **cookie opaca** vía **Set-Cookie** y guarda la sesión en **Redis**. Como el ID no contiene datos internos, la revocación es inmediata."), T("La identidad queda ligada al identificador de sesión.", "HTTP/1.1 200 OK\nSet-Cookie: sid=9f8a; HttpOnly; Secure"), { g: "band", kw: T("ID opaco · Registro interno", "Set-Cookie · Redis: sid=9f8a → Ana"), hold: { c: H("valid", "Pulsera nº 9f8a", "sid=9f8a"), s: H("valid", "Registro: 9f8a → Ana", "Redis: sid → Ana") } }),
+    st("s", "c", T("Pulsera nº 9f8a", "Set-Cookie: sid=9f8a"), "ok", T("Entrega un **ticket opaco** y guarda el vínculo en registro interno para poder revocarlo al instante.", "Emite una **cookie opaca** vía **Set-Cookie** y guarda la sesión en **Redis** para revocar al instante."), T("La identidad queda ligada al identificador de sesión.", "HTTP/1.1 200 OK\nSet-Cookie: sid=9f8a; HttpOnly; Secure"), { g: "band", kw: T("ID opaco · Registro interno", "Set-Cookie · Redis: sid=9f8a → Ana"), hold: { c: H("valid", "Pulsera nº 9f8a", "sid=9f8a"), s: H("valid", "Registro: 9f8a → Ana", "Redis: sid → Ana") } }),
     st("c", "s", T("Muestro pulsera nº 9f8a", "GET /perfil + Cookie"), "ok", T("Al volver, muestra automáticamente la pulsera entregada sin reescribir su clave.", "El navegador adjunta **Cookie: sid=9f8a** automáticamente en cada petición al host."), T("Identidad transportada en cada visita.", "GET /perfil HTTP/1.1\nCookie: sid=9f8a"), { g: "band", kw: T("Envío automático", "Cookie: sid=9f8a") }),
     st("s", "c", T("¡Bienvenida, Ana! → Pasa", "GET /perfil → 200 OK"), "defense", T("El control consulta el número en su registro, reconoce a Ana y **autoriza el paso**.", "El servidor consulta **sid** en Redis, recupera la sesión y responde **200 OK**."), T("Continuidad resuelta sobre HTTP stateless.", "HTTP/1.1 200 OK\n{\"user\": \"ana\"}"), { kw: T("Sesión recuperada", "Redis match · 200 OK") })
   ] }) };
@@ -987,13 +1039,13 @@ SCENES.s3 = { lab: "Inspeccionarás dónde vive el identificador: en el servidor
   build: ({ v }) => {
     const login = st("c", "s", T("Entro al evento", "POST /login"), "neutral", T("Ana entra al evento.", "Login: el servidor valida las credenciales."), T("Ana se identifica.", "POST /login HTTP/1.1\nuser=ana&pass=••••••"));
     if (v === "sf") return { actors: [C, SV], steps: [login,
-      st("s", "c", T("Ticket nº 9f8a", "Set-Cookie: sid=9f8a7c"), "ok", T("Como en un guardarropa: recibes solo un ticket numerado mientras tus datos quedan guardados dentro. Eso mantiene la información real fuera del alcance del cliente.", "El servidor guarda el perfil completo en Redis y entrega solo un identificador aleatorio opaco. Si un script ve ese número (sin datos útiles), solo tiene un puntero sin significado."), T("El número no dice nada por sí solo.", "HTTP/1.1 200 OK\nSet-Cookie: sid=9f8a7c; HttpOnly"), { g: "band", hold: { s: H("valid", "Libro: 9f8a → Ana", "Redis: 9f8a → Ana"), c: H("valid", "Ticket nº 9f8a", "sid=9f8a7c") } }),
-      st("c", "s", T("Muestro el ticket", "Cookie: sid=9f8a7c"), "ok", T("Ana enseña el mismo ticket en cada puerta del evento sin volver a identificarse. El navegador automatiza el envío para sostener la sesión.", "El navegador adjunta la cookie en cada petición al mismo origen. Así el servidor recupera el contexto de la usuaria sin pedir contraseña de nuevo."), T("El ticket viaja en cada visita.", "GET /perfil HTTP/1.1\nCookie: sid=9f8a7c"), { g: "band" }),
-      hl(["s"], "ok", T("El control busca el número en el libro y sabe quién eres al instante. Si tacha la línea del registro, pierdes acceso de inmediato.", "El servidor consulta sid en Redis para leer usuario y rol; borrar esa clave revoca la sesión en cero segundos. A cambio, exige 1 lectura por solicitud."), T("Si tachan el ticket, caes al instante.", "redis.get('9f8a7c') → {user: 'ana'}"))] };
+      st("s", "c", T("Ticket nº 9f8a", "Set-Cookie: sid=9f8a7c"), "ok", T("Como un guardarropa: recibes solo un ticket numerado y los datos quedan guardados dentro.", "El servidor guarda el perfil en **Redis** y entrega solo un identificador opaco sin datos útiles."), T("El número no dice nada por sí solo.", "HTTP/1.1 200 OK\nSet-Cookie: sid=9f8a7c; HttpOnly"), { g: "band", hold: { s: H("valid", "Libro: 9f8a → Ana", "Redis: 9f8a → Ana"), c: H("valid", "Ticket nº 9f8a", "sid=9f8a7c") } }),
+      st("c", "s", T("Muestro el ticket", "Cookie: sid=9f8a7c"), "ok", T("Ana enseña el mismo ticket en cada puerta sin volver a identificarse.", "El navegador adjunta la **cookie** automáticamente en cada petición al mismo origen."), T("El ticket viaja en cada visita.", "GET /perfil HTTP/1.1\nCookie: sid=9f8a7c"), { g: "band" }),
+      hl(["s"], "ok", T("El control busca el número en el libro y si tacha esa línea pierdes acceso al instante.", "Consulta **sid** en Redis; borrar la clave revoca al instante a cambio de 1 lectura por solicitud."), T("Si tachan el ticket, caes al instante.", "redis.get('9f8a7c') → {user: 'ana'}"))] };
     return { actors: [C, SV], steps: [login,
-      st("s", "c", T("Pase VIP sellado", "JWT firmado"), "ok", T("Recibes un pase con tus datos escritos y un sello criptográfico imposible de imitar. Como el estado viaja en el cliente, el servidor no necesita guardarlo.", "El servidor firma tus claims en un JWT stateless y no almacena registro en memoria. Cualquier servicio que conozca la clave podrá validarlo después."), T("Todo viaja contigo, con sello.", "HTTP/1.1 200 OK\n{\"token\": \"eyJhbGciOiJIUzI1NiJ9…\"}"), { g: "seal", hold: { c: H("valid", "Pase: Ana + sello", "eyJhbGciOi…") } }),
-      st("c", "s", T("Muestro el pase", "Authorization: Bearer"), "ok", T("Ana presenta el pase completo en cada sala que visita. El propio mensaje transporta los datos y la firma que los respalda.", "El cliente envía el token en la cabecera Authorization Bearer en cada llamada a la API. Como el payload es legible (Base64URL), solo debe llevar claims no secretos."), T("El guardia lee el pase completo.", "GET /api/pedidos HTTP/1.1\nAuthorization: Bearer eyJhbGciOiJIUzI1NiJ9..."), { g: "seal" }),
-      hl(["s"], "ok", T("El guardia comprueba el sello con su molde sin llamar a la taquilla central. Cualquier alteración en los datos invalida la firma al momento.", "La API recalcula y verifica la firma localmente sin consultar base de datos. Esto evita latencia centralizada, pero dificulta revocar antes de exp."), T("Si cambian el pase, el sello no coincide.", "verify(token, key) → claims válidos"), { hold: { s: H("defense", "Sello verificado", "Firma válida ✓") } })] };
+      st("s", "c", T("Pase VIP sellado", "JWT firmado"), "ok", T("Recibes un pase con tus datos y un sello criptográfico que el servidor no necesita guardar.", "El servidor firma los claims en un **JWT** stateless sin almacenar registro en memoria."), T("Todo viaja contigo, con sello.", "HTTP/1.1 200 OK\n{\"token\": \"eyJhbGciOiJIUzI1NiJ9…\"}"), { g: "seal", hold: { c: H("valid", "Pase: Ana + sello", "eyJhbGciOi…") } }),
+      st("c", "s", T("Muestro el pase", "Authorization: Bearer"), "ok", T("Ana presenta el pase completo en cada sala con sus datos y su firma.", "El cliente envía el JWT en **Authorization Bearer**; su payload legible no debe incluir secretos."), T("El guardia lee el pase completo.", "GET /api/pedidos HTTP/1.1\nAuthorization: Bearer eyJhbGciOiJIUzI1NiJ9..."), { g: "seal" }),
+      hl(["s"], "ok", T("El guardia valida el sello localmente sin llamar a la taquilla central.", "La API verifica la firma **localmente** sin base de datos, aunque revocar antes de **exp** cuesta más."), T("Si cambian el pase, el sello no coincide.", "verify(token, key) → claims válidos"), { hold: { s: H("defense", "Sello verificado", "Firma válida ✓") } })] };
   } };
 
 /* 4 · Ciclo de cookie con banderas */
@@ -1083,11 +1135,11 @@ SCENES.s6 = { lab: "Leerás un JWT real y verás que cada API lo verifica por su
   build: ({ v }) => v === "ok" ? ({ actors: [C, AU, AP], steps: [
     st("c", "a", T("Compro mi entrada", "POST /login"), "neutral", T("Ana compra su entrada en la taquilla.", "El cliente se autentica en el Auth Server."), T("Una sola vez, en la taquilla.", "POST /login HTTP/1.1\nuser=ana&pass=••••••")),
     st("a", "c", T("Pase VIP sellado", "JWT firmado"), "ok", T("La taquilla entrega un pase con sello de agua.", "El Auth Server firma y entrega el token."), T("El pase lleva tus datos y un sello.", "{\"access_token\": \"eyJhbGciOi…\"}"), { g: "seal", hold: { c: H("valid", "Pase VIP + sello", "eyJhbGciOi…") } }),
-    st("c", "p", T("Muestro el pase", "Authorization: Bearer"), "ok", T("Ana presenta su pase directamente en la sala de pedidos sin volver a la taquilla. Cada sala entiende el mismo formato estándar.", "El cliente envía el JWT directamente a API Pedidos en Authorization Bearer. Esto desacopla los microservicios del servidor que emitió la sesión."), T("Sin volver a la taquilla.", "GET /pedidos HTTP/1.1\nAuthorization: Bearer eyJhbGciOiJSUzI1NiJ9..."), { g: "seal" }),
-    hl(["p"], "ok", T("El guardia comprueba el sello por su cuenta sin llamar al emisor. Eso elimina un cuello de botella centralizado en cada petición.", "La API verifica localmente la firma criptográfica del JWT sin consultar a Auth Server. Reduce latencia y acoplamiento entre servicios."), T("Cada API valida por su cuenta.", "verify(token, key) ✓"), { hold: { p: H("defense", "Sello válido ✓", "Firma válida ✓") } })
+    st("c", "p", T("Muestro el pase", "Authorization: Bearer"), "ok", T("Ana presenta su pase en la sala sin volver a pasar por la taquilla.", "El cliente envía el **JWT** directo a API Pedidos en **Authorization Bearer**."), T("Sin volver a la taquilla.", "GET /pedidos HTTP/1.1\nAuthorization: Bearer eyJhbGciOiJSUzI1NiJ9..."), { g: "seal" }),
+    hl(["p"], "ok", T("El guardia verifica el sello por su cuenta sin cuello de botella central.", "La API valida la firma **localmente** sin consultar al servidor emisor."), T("Cada API valida por su cuenta.", "verify(token, key) ✓"), { hold: { p: H("defense", "Sello válido ✓", "Firma válida ✓") } })
   ] }) : ({ actors: [C, AU, AP], steps: [
-    hl(["a"], "attack", T("La taquilla cierra por un fallo temporal de red o mantenimiento. En un modelo con almacén central, todas las salas quedarían bloqueadas.", "El Auth Server queda temporalmente fuera de servicio (503). Si cada API dependiera de consultarlo por petición, el sistema entero caería."), T("Si dependiéramos de Redis central, todo pararía.", "Auth Server: 503 Unavailable"), { hold: { a: H("attack", "Taquilla cerrada", "503 fuera de línea"), c: H("valid", "Pase ya emitido", "JWT vigente") } }),
-    st("c", "p", T("Muestro pase vigente", "Authorization: Bearer"), "ok", T("Ana ya porta un pase emitido antes del fallo y acude a la sala de pedidos. No necesita revalidar sus credenciales en la taquilla.", "El cliente envía el JWT aún vigente a API Pedidos sin pasar por el Auth Server. La credencial autocontenida sigue siendo útil hasta expirar."), T("No necesita pasar por la taquilla.", "GET /pedidos HTTP/1.1\nAuthorization: Bearer eyJhbGciOiJSUzI1NiJ9..."), { g: "seal" }),
+    hl(["a"], "attack", T("La taquilla cae; un almacén central habría detenido todas las salas.", "El **Auth Server** queda fuera de línea (**503**); un almacén central habría caído igual."), T("Si dependiéramos de Redis central, todo pararía.", "Auth Server: 503 Unavailable"), { hold: { a: H("attack", "Taquilla cerrada", "503 fuera de línea"), c: H("valid", "Pase ya emitido", "JWT vigente") } }),
+    st("c", "p", T("Muestro pase vigente", "Authorization: Bearer"), "ok", T("Ana ya porta un pase vigente emitido antes del fallo y acude directo a la sala.", "El cliente envía el **JWT** aún vigente sin depender de la taquilla."), T("No necesita pasar por la taquilla.", "GET /pedidos HTTP/1.1\nAuthorization: Bearer eyJhbGciOiJSUzI1NiJ9..."), { g: "seal" }),
     hl(["p"], "defense", T("El guardia verifica el sello con su molde local.", "API Pedidos verifica firma con la llave pública en caché."), T("Desacoplamiento real en verificación.", "verify(token, jwksCache) → 200 OK"), { hold: { p: H("defense", "Verificación local ✓", "200 OK sin Auth") } })
   ] }) };
 
@@ -1095,7 +1147,7 @@ SCENES.s6 = { lab: "Leerás un JWT real y verás que cada API lo verifica por su
 const JW = { role: "user", manual: false, lastKey: "", base: null, tok: 0 };
 SCENES.s7 = { lab: "Editarás el payload de un token y verás cómo el servidor lo rechaza.", variants: V_AP,
   build: ({ v }) => ({ actors: [], steps: [
-    { n: 1, state: "ok", note: T("Un pase VIP auténtico lleva **datos legibles** por cualquiera y un **sello de agua** generado con el secreto del emisor. Así puede leerse el contenido sin permitir cambios.", "Token emitido con **Header**, **Payload** en Base64URL legible y **Signature** HMAC válida. Cualquier cliente decodifica el payload, pero solo la firma garantiza integridad."), card: T("Pase emitido", "Authorization: Bearer <header>.<payload>.<firma>") },
+    { n: 1, state: "ok", note: T("Un pase auténtico lleva **datos legibles** por cualquiera y un **sello criptográfico** del emisor.", "Token con **Header**, **Payload** Base64URL legible y **Signature** verificable."), card: T("Pase emitido", "Authorization: Bearer <header>.<payload>.<firma>") },
     v === "vuln"
       ? { n: 2, state: "attack", note: T("El intruso reescribe sus datos para hacerse **administrador** y **borra el sello** del pase.", "El atacante cambia el encabezado a **alg: none**, sube **role** a admin y elimina la firma."), card: T("Token alterado sin firma", "{\"alg\":\"none\"} . {\"role\":\"admin\"} . (vacía)") }
       : { n: 2, state: "attack", note: T("El intruso altera **user → admin** en los datos, pero conserva el sello viejo porque no conoce la llave secreta.", "El atacante modifica **role: admin** en el payload; al no poseer el secreto, la **firma queda rota**."), card: T("Payload modificado", "payload.role: user → admin · signature sin recalcular") },
@@ -1107,20 +1159,20 @@ SCENES.s7 = { lab: "Editarás el payload de un token y verás cómo el servidor 
     p.stage.innerHTML = `<div class="jwt">
       <div class="jwt-cols">
         <div class="jwt-col">
-          <div class="jtok jh"><span class="jtok-lbl"></span><span class="jtok-val"></span></div>
+          <div class="jtok jh" data-hs="alg" role="button" tabindex="0" title="Inspeccionar Header y alg"><span class="jtok-lbl"></span><span class="jtok-val"></span></div>
           <div class="jpane" style="border-top-color:var(--client)"><h4 style="color:var(--client-ink)"></h4><pre></pre><p class="jpane-role"></p></div>
         </div>
         <div class="jwt-col">
-          <div class="jtok jp"><span class="jtok-lbl"></span><span class="jtok-val"></span></div>
+          <div class="jtok jp" data-hs="jwt" role="button" tabindex="0" title="Inspeccionar Payload JWT"><span class="jtok-lbl"></span><span class="jtok-val"></span></div>
           <div class="jpane" style="border-top-color:#D97706"><h4 style="color:#854D0E"></h4><pre></pre><p class="jpane-role"></p></div>
         </div>
         <div class="jwt-col">
-          <div class="jtok js"><span class="jtok-lbl"></span><span class="jtok-val"></span></div>
+          <div class="jtok js" data-hs="401" role="button" tabindex="0" title="Inspeccionar Signature y HTTP 401"><span class="jtok-lbl"></span><span class="jtok-val"></span></div>
           <div class="jpane" style="border-top-color:var(--valid)"><h4 style="color:var(--valid-ink)"></h4><pre></pre><p class="jpane-role"></p></div>
         </div>
       </div>
       <div class="jwt-verdict">
-        <div class="jwt-status"><span class="vbadge"></span><span class="jwt-cause"></span></div>
+        <div class="jwt-status"><span class="vbadge" data-hs="401" role="button" tabindex="0" title="Ver código HTTP 401 / 400"></span><span class="jwt-cause"></span></div>
         <div class="jwt-test">
           <span class="jwt-test-lbl">Simular edición</span>
           <label>role <input type="text" value="user" aria-label="role del atacante"></label>
@@ -1285,7 +1337,7 @@ SCENES.s10 = { lab: "Compararás cerrar sesión con cookie opaca frente a un JWT
     hl(["s"], "ok", T("El ticket 9f8a deja de existir en el libro.", "El servidor borra la sesión de Redis."), T("Revocar = borrar una fila.", "redis.del('9f8a7c')"), { hold: { s: H("defense", "Ticket tachado", "Redis: DEL 9f8a") } }),
     st("x", "s", T("Ticket viejo 9f8a", "Cookie vieja: sid=9f8a7c"), "defense", T("Un ticket tachado ya no abre ninguna puerta.", "La sesión revocada se rechaza al instante."), T("Efecto inmediato.", "HTTP/1.1 401 Unauthorized"), { blocked: true, badge: "Revocada al instante" })
   ] : [
-    st("c", "s", T("Pase de 10 minutos", "Bearer token (exp 10 min)"), "ok", T("El pase VIP vence en solo 10 minutos y se renueva automáticamente con un recibo aparte. Así se equilibra usabilidad y ventana corta ante robos.", "Access Token corto (10 min) combinado con Refresh Token rotado en servidor vía POST /refresh. Así las APIs escalan sin DB y el usuario no reescribe su clave."), T("Renovación sin re-autenticar.", "Authorization: Bearer eyJ... (exp +10m)\nPOST /refresh → nuevo access"), { g: "seal" }),
+    st("c", "s", T("Pase de 10 minutos", "Bearer token (exp 10 min)"), "ok", T("Access corto (**10 min**) con recibo aparte de renovación para acotar el riesgo ante robos.", "Access Token corto (**10 min**) + Refresh rotado en servidor vía **POST /refresh**."), T("Renovación sin re-autenticar.", "Authorization: Bearer eyJ... (exp +10m)\nPOST /refresh → nuevo access"), { g: "seal" }),
     hl(["s"], "ok", T("El guardia valida el sello sin consultar a nadie.", "Cada API verifica firma y exp sin Redis; solo /refresh usa DB."), T("Escala en APIs; control concentrado en /refresh.", "verify(token) ✓ · exp válido"), { hold: { s: H("defense", "Sello y fecha ✓", "Firma y exp ✓") } }),
     st("x", "s", T("Pase robado, vigente", "Token robado (aún vigente)"), "attack", T("Si roban el pase, sirve hasta que venza: por eso dura poco.", "Sin revocación en APIs, vale ≤ 10 min; revocar el refresh corta renovaciones."), T("Ventana máxima acotada al TTL.", "200 OK hasta exp (≤ 10 min); /refresh revocado"), { g: "seal" })
   ] }) };
@@ -1371,18 +1423,241 @@ SCENES.s15 = { lab: "Enviarás tokens manipulados y observarás qué validacione
       weak: vuln ? [hl(["x"], "attack", T("El intruso adivina la tinta del sello en su casa.", "Prueba secretos de diccionario offline."), T("Sin límite de intentos.", "hashcat -m 16500 token.txt wordlist"), { hold: { x: H("attack", "Descubrió 'secreto123'", "secreto = secreto123") } }),
         st("x", "s", T("Sello propio válido", "Token firmado con su clave"), "attack", T("Fabrica pases con sello perfecto.", "Firma un token admin con el secreto hallado."), T("La firma sí coincide.", "sign({role:'admin'}, 'secreto123')"), { g: "seal" }),
         st("s", "x", T("Pasa, admin", "200 OK · admin"), "attack", T("El guardia confía en el sello.", "La firma es válida: se acepta."), T("Un secreto débil lo rompe todo.", "verify() ✓"))]
-        : [hl(["x"], "defense", T("La tinta tiene complejidad criptográfica imposible de adivinar por fuerza bruta.", "Un secreto aleatorio de 256 bits hace computacionalmente inviable descubrir la clave por diccionario. La verificación solo confía en firmas auténticas."), T("Alta entropía o llaves asimétricas.", "secret = 32 bytes aleatorios"), { hold: { x: H("defense", "Fuerza bruta inviable", "Secreto 256 bits") } }),
-        st("x", "s", T("Sello inventado", "Firma con clave errada"), "defense", T("El atacante envía un pase con una firma calculada con otra clave. El guardia recalcula y detecta la discrepancia al instante.", "La API recalcula el HMAC con el secreto fuerte real y la firma recibida no coincide. El intento de forja queda bloqueado antes de autorizar."), T("Verificación estricta.", "verify() ✗"), { blocked: true, badge: "Secreto fuerte" }),
-        st("s", "x", T("Rechazado", "401 Unauthorized"), "defense", T("El guardia niega la entrada sin revelar detalles sobre la clave. Sin el secreto correcto nadie puede falsificar un rol.", "El servidor responde 401 Unauthorized al detectar firma inválida. Usar alta entropía preserva la integridad de todos los claims."), T("Firma inválida.", "HTTP/1.1 401 Unauthorized"))],
-      exp: vuln ? [hl(["x"], "attack", T("El intruso guarda un pase robado que no tiene fecha de caducidad.", "Posee un JWT robado emitido sin el claim exp (sin expiración). Ese token conserva validez criptográfica indefinidamente."), T("Sin fecha de caducidad.", "{\"sub\":\"ana\",\"role\":\"user\"}"), { hold: { x: H("attack", "Pase robado sin fecha", "Token sin exp") } }),
-        st("x", "s", T("Pase tras cerrar sesión", "Token tras el logout"), "attack", T("Meses después de que Ana cerrara su sesión, el atacante presenta el token robado. Al ser stateless, el servidor no recuerda el logout.", "Envía el JWT robado mucho después del cierre de sesión de la víctima. Sin revocación ni exp, sigue superando la firma."), T("El logout no lo anula.", "GET /perfil HTTP/1.1\nAuthorization: Bearer eyJhbGciOiJIUzI1NiJ9..."), { g: "seal" }),
-        st("s", "x", T("Pasa", "200 OK"), "attack", T("Como el sello sigue intacto y no hay fecha límite, el guardia permite entrar sin límite de tiempo. El acceso robado se vuelve permanente.", "La firma es válida y no existe exp que caduque, por lo que la API responde 200 OK. Un token eterno convierte cualquier filtración en compromiso perpetuo."), T("Acceso indefinido.", "HTTP/1.1 200 OK"))]
-        : [hl(["x"], "defense", T("El pase robado trae una fecha de expiración de apenas minutos.", "El emisor fija un claim exp corto (p. ej. 10 minutos) en cada Access Token. Esto acota estrictamente el daño máximo si llega a filtrarse."), T("Ventana corta.", "{\"exp\": +10 min}"), { hold: { x: H("defense", "Pase vence en 10 min", "exp corto") } }),
-        st("x", "s", T("Pase vencido", "Token expirado"), "defense", T("El guardia revisa el reloj al ver el pase y comprueba que ya caducó. Incluso con firma válida, el pase vencido queda anulado.", "El servidor valida exp (junto con iss y aud) en cada llamada antes de autorizar. Al superar la fecha límite, rechaza la credencial."), T("Validar exp, iss y aud.", "verify(): exp < now → error"), { blocked: true, badge: "exp validado" }),
-        st("s", "x", T("Rechazado", "401 Unauthorized"), "defense", T("El acceso es denegado y el cliente debe obtener un pase nuevo de forma segura. Combinar exp corto con rotación de refresh minimiza el impacto.", "El servidor devuelve 401 Unauthorized y exige renovar vía Refresh Token controlado. Así el atacante pierde acceso en minutos tras el robo."), T("Rotación de refresh tokens.", "HTTP/1.1 401 Unauthorized"))]
+        : [hl(["x"], "defense", T("La tinta tiene entropía alta imposible de adivinar por fuerza bruta.", "Un secreto aleatorio de **256 bits** vuelve inviable descubrir la clave por diccionario."), T("Alta entropía o llaves asimétricas.", "secret = 32 bytes aleatorios"), { hold: { x: H("defense", "Fuerza bruta inviable", "Secreto 256 bits") } }),
+        st("x", "s", T("Sello inventado", "Firma con clave errada"), "defense", T("El guardia recalcula el sello con su clave y detecta la alteración al instante.", "La API recalcula el HMAC con el secreto real y bloquea la discrepancia."), T("Verificación estricta.", "verify() ✗"), { blocked: true, badge: "Secreto fuerte" }),
+        st("s", "x", T("Rechazado", "401 Unauthorized"), "defense", T("El guardia niega la entrada: sin el secreto real nadie falsifica un rol.", "Devuelve **401 Unauthorized**; sin la clave privada/secreta no hay forja válida."), T("Firma inválida.", "HTTP/1.1 401 Unauthorized"))],
+      exp: vuln ? [hl(["x"], "attack", T("El intruso conserva un pase robado emitido sin fecha de caducidad.", "Posee un JWT sin el claim **exp** que conserva validez indefinida."), T("Sin fecha de caducidad.", "{\"sub\":\"ana\",\"role\":\"user\"}"), { hold: { x: H("attack", "Pase robado sin fecha", "Token sin exp") } }),
+        st("x", "s", T("Pase tras cerrar sesión", "Token tras el logout"), "attack", T("Meses después del logout, el atacante reenvía el token y supera la firma.", "Tras el logout de la víctima, el servidor stateless no lo recuerda y lo acepta."), T("El logout no lo anula.", "GET /perfil HTTP/1.1\nAuthorization: Bearer eyJhbGciOiJIUzI1NiJ9..."), { g: "seal" }),
+        st("s", "x", T("Pasa", "200 OK"), "attack", T("Sin fecha límite y con firma intacta, el acceso robado se vuelve perpetuo.", "Firma válida y sin **exp**: responde **200 OK** de forma indefinida."), T("Acceso indefinido.", "HTTP/1.1 200 OK"))]
+        : [hl(["x"], "defense", T("El pase trae expiración de pocos minutos para acotar el daño tras robos.", "Fijar **exp** corto (ej. 10 min) limita la ventana máxima si el token se filtra."), T("Ventana corta.", "{\"exp\": +10 min}"), { hold: { x: H("defense", "Pase vence en 10 min", "exp corto") } }),
+        st("x", "s", T("Pase vencido", "Token expirado"), "defense", T("El guardia revisa el reloj y anula el pase aunque su sello sea auténtico.", "El servidor valida **exp** (junto a **iss** y **aud**) y rechaza el token caducado."), T("Validar exp, iss y aud.", "verify(): exp < now → error"), { blocked: true, badge: "exp validado" }),
+        st("s", "x", T("Rechazado", "401 Unauthorized"), "defense", T("Acceso denegado: obliga a renovar de forma segura y corta el ataque en minutos.", "Responde **401 Unauthorized**; rotar el **Refresh Token** cierra el acceso robado."), T("Rotación de refresh tokens.", "HTTP/1.1 401 Unauthorized"))]
     };
     return { actors: [Xs, Ss], steps: D[f] };
   } };
+
+/* ---------- Inspector de conceptos clicables (hotspots + popovers) ---------- */
+const HOTSPOTS = {
+  "cookie": {
+    chip: "Cookie", tag: "Almacén del navegador · RFC 6265",
+    title: "Cookie y cabecera Cookie:",
+    where: "Vive en el almacén de cookies del navegador; viaja en cada petición compatible en la cabecera HTTP Cookie.",
+    meaning: "Credencial pequeña que el navegador guarda y adjunta automáticamente al destino sin intervención del código de la app.",
+    implication: "Como se envía sola en cada solicitud, requiere HttpOnly (contra robo XSS) y SameSite (contra envío cross-site).",
+    rel: ["set-cookie", "httponly", "samesite"]
+  },
+  "set-cookie": {
+    chip: "Set-Cookie", tag: "Respuesta HTTP · Emisión",
+    title: "Cabecera Set-Cookie",
+    where: "Viaja en la respuesta HTTP del servidor (ej. tras POST /login o al rotar el identificador).",
+    meaning: "Instruye al navegador qué valor guardar y bajo qué reglas de alcance, transporte y caducidad hacerlo.",
+    implication: "Aquí nacen HttpOnly, Secure, SameSite y Max-Age; si falta una bandera, el navegador aplica la política por defecto.",
+    rel: ["cookie", "httponly", "secure"]
+  },
+  "redis": {
+    chip: "Redis / almacén", tag: "Estado en servidor · Stateful",
+    title: "Almacén de sesiones (Redis)",
+    where: "Vive en la infraestructura del servidor (memoria compartida o base rápida clave → sesión).",
+    meaning: "Tabla autoritativa que traduce un identificador opaco (sid) al usuario, rol y caducidad real.",
+    implication: "Borrar la entrada revoca la sesión al instante (0 s), a cambio de consultar el almacén en cada petición.",
+    rel: ["cookie", "401"]
+  },
+  "400": {
+    chip: "400", tag: "Código HTTP · Sintaxis",
+    title: "400 Bad Request",
+    where: "Respuesta inmediata del servidor antes de evaluar sesión o permisos.",
+    meaning: "La petición está mal formada (JSON roto, parámetro faltante o token JWT con formato inválido).",
+    implication: "En depuración indica error de formato del cliente; reenviar credenciales no lo arregla hasta corregir la solicitud.",
+    rel: ["401", "403"]
+  },
+  "401": {
+    chip: "401", tag: "Código HTTP · Autenticación",
+    title: "401 Unauthorized (No autenticado)",
+    where: "Respuesta del servidor al comprobar quién envía la petición.",
+    meaning: "Falta credencial válida: no llegó cookie/Bearer, la sesión caducó o la firma/algoritmo del JWT falló.",
+    implication: "Exige volver a autenticar (login o refresh); si una API devuelve 401 pese al envío, revisa caducidad o clave de firma.",
+    rel: ["400", "403", "jwt"]
+  },
+  "403": {
+    chip: "403", tag: "Código HTTP · Autorización / CSRF",
+    title: "403 Forbidden (Sin autorización)",
+    where: "Respuesta del servidor tras evaluar identidad o controles de intención (rol o token CSRF).",
+    meaning: "El servidor entendió la petición e identificó al emisor, pero prohíbe la acción por rol insuficiente o bloqueo CSRF.",
+    implication: "A diferencia del 401, volver a iniciar sesión no da acceso porque falta permiso o falló el token anti-CSRF.",
+    rel: ["401", "csrf", "samesite"]
+  },
+  "httponly": {
+    chip: "HttpOnly", tag: "Bandera Set-Cookie · Contención XSS",
+    title: "Atributo HttpOnly",
+    where: "Declarado en Set-Cookie; ejecutado por el navegador en el almacenamiento local.",
+    meaning: "Oculta por completo la cookie a JavaScript: document.cookie devuelve una cadena vacía para esa clave.",
+    implication: "Impide exfiltrar el sid hacia otro servidor vía XSS, pero no frena acciones ejecutadas dentro de la pestaña abierta.",
+    rel: ["cookie", "xss", "samesite"]
+  },
+  "secure": {
+    chip: "Secure", tag: "Bandera Set-Cookie · Transporte TLS",
+    title: "Atributo Secure",
+    where: "Declarado en Set-Cookie; verificado por el navegador antes de enviar la cabecera Cookie.",
+    meaning: "Restringe el envío de la cookie únicamente a canales cifrados HTTPS (TLS).",
+    implication: "Evita que un proxy o red abierta capture la cookie en texto claro y es requisito obligatorio para SameSite=None.",
+    rel: ["set-cookie", "samesite"]
+  },
+  "samesite": {
+    chip: "SameSite", tag: "Bandera Set-Cookie · Control cross-site",
+    title: "Atributo SameSite (Strict / Lax / None)",
+    where: "Declarado en Set-Cookie; evaluado por el navegador según el sitio de origen de la petición.",
+    meaning: "Decide si la cookie se adjunta cuando otra web dispara una navegación (GET) o un envío oculto (POST).",
+    implication: "Lax bloquea POST externos pero deja pasar enlaces GET y subdominios del mismo eTLD+1; combínalo con token CSRF.",
+    rel: ["csrf", "403", "domain"]
+  },
+  "domain": {
+    chip: "__Host- / Domain", tag: "Alcance de cookie · Host-only",
+    title: "Sin Domain + prefijo __Host-",
+    where: "Regla de ámbito en Set-Cookie evaluada por host exacto del navegador.",
+    meaning: "Omitir Domain limita la cookie al host exacto (host-only); __Host- además obliga a usar Secure y Path=/.",
+    implication: "Evita que un subdominio comprometido lea o sobrescriba la cookie principal de la aplicación.",
+    rel: ["samesite", "secure"]
+  },
+  "maxage": {
+    chip: "Max-Age / TTL", tag: "Ciclo de vida · Cliente vs. servidor",
+    title: "Max-Age en navegador y TTL en servidor",
+    where: "Max-Age actúa en el navegador; el TTL o expiresAt debe validarse en Redis o el backend.",
+    meaning: "Fija la vigencia máxima antes de descartar la cookie y rechazar sesiones antiguas.",
+    implication: "El usuario puede editar fechas en DevTools: solo el servidor garantiza que una sesión vencida devuelva 401.",
+    rel: ["redis", "401"]
+  },
+  "jwt": {
+    chip: "JWT", tag: "RFC 7519 · Token autocontenido",
+    title: "JSON Web Token (Header.Payload.Signature)",
+    where: "Viaja con el cliente (Bearer o Cookie HttpOnly) y lo verifica localmente cada API.",
+    meaning: "Tres bloques Base64URL unidos por puntos: datos legibles por cualquiera cuya integridad sella la firma.",
+    implication: "Nunca pongas secretos en el payload; validar un JWT exige comprobar firma, algoritmo permitido y exp.",
+    rel: ["alg", "bearer", "exp"]
+  },
+  "bearer": {
+    chip: "Bearer", tag: "Cabecera HTTP · Transporte API",
+    title: "Authorization: Bearer <token>",
+    where: "Cabecera HTTP enviada explícitamente por el código cliente hacia la API.",
+    meaning: "Transporta el JWT bajo demanda sin depender del envío automático propio de las cookies.",
+    implication: "Mitiga CSRF por diseño, pero almacenar ese token en localStorage lo deja expuesto ante cualquier XSS.",
+    rel: ["jwt", "xss", "cookie"]
+  },
+  "alg": {
+    chip: "alg / Firma", tag: "RFC 7518 · Lista blanca",
+    title: "Algoritmo de firma (HS256 vs. RS256)",
+    where: "Declarado en el Header del JWT y restringido en el verificador del servidor.",
+    meaning: "HS256 comparte un secreto único; RS256 firma con clave privada en Auth y verifica con clave pública en APIs.",
+    implication: "El verificador debe fijar algorithms=['RS256'] o ['HS256'] para bloquear alg: none y confusión RS256→HS256.",
+    rel: ["jwt", "401"]
+  },
+  "exp": {
+    chip: "exp", tag: "Claim de expiración · RFC 7519",
+    title: "Expiración (exp) y Refresh Token",
+    where: "Claim numérico dentro del Payload verificado contra el reloj del servidor.",
+    meaning: "Limita el tiempo máximo en que un Access Token sigue siendo válido sin volver a pedir autorización.",
+    implication: "Como un JWT stateless no se revoca en un logout simple, mantener exp corto (5–15 min) acota el robo.",
+    rel: ["jwt", "401"]
+  },
+  "fixation": {
+    chip: "Fixation", tag: "Ataque · Herencia de ID",
+    title: "Session Fixation",
+    where: "Ocurre en la transición de usuario anónimo a autenticado al completar POST /login.",
+    meaning: "El atacante entrega un sid conocido antes del login; si el servidor no lo cambia, hereda la sesión autenticada.",
+    implication: "Regenerar siempre el identificador tras autenticar e invalidar el sid anterior en el almacén.",
+    rel: ["set-cookie", "redis"]
+  },
+  "csrf": {
+    chip: "CSRF", tag: "Ataque · Petición forjada",
+    title: "Cross-Site Request Forgery",
+    where: "Petición iniciada en otro sitio web hacia un endpoint protegido por cookie.",
+    meaning: "El navegador adjunta la cookie por destino aunque la acción provenga de un formulario o página externa.",
+    implication: "Defensa en capas: SameSite=Lax/Strict, token anti-CSRF validado por el servidor (403) y GET sin mutación.",
+    rel: ["samesite", "403", "cookie"]
+  },
+  "xss": {
+    chip: "XSS", tag: "Ataque · Script inyectado",
+    title: "Cross-Site Scripting (XSS)",
+    where: "Código JavaScript malicioso ejecutado dentro del mismo origen de la aplicación.",
+    meaning: "Permite leer almacenamiento accesible (localStorage, cookie sin HttpOnly) y actuar dentro de la sesión.",
+    implication: "La mitigación raíz es escape contextual + CSP; HttpOnly solo evita exfiltrar el valor bruto de la cookie.",
+    rel: ["httponly", "bearer"]
+  }
+};
+const SLIDE_HS = {
+  s2: ["cookie", "set-cookie", "redis", "401", "400"],
+  s3: ["cookie", "set-cookie", "redis", "jwt", "bearer"],
+  s4: ["httponly", "secure", "samesite", "set-cookie"],
+  s5: ["httponly", "secure", "samesite", "domain", "maxage"],
+  s6: ["jwt", "bearer", "alg", "redis"],
+  s8: ["alg", "jwt", "bearer", "401"],
+  s9: ["cookie", "httponly", "xss", "bearer", "samesite"],
+  s10: ["cookie", "redis", "401", "jwt", "exp"],
+  s11: ["xss", "httponly", "cookie", "401"],
+  s12: ["fixation", "set-cookie", "cookie", "401"],
+  s13: ["csrf", "samesite", "cookie", "403"],
+  s14: ["cookie", "redis", "403", "400"],
+  s15: ["jwt", "alg", "exp", "401", "400"]
+};
+function matchHotspot(text) {
+  if (!text) return null;
+  const s = String(text).toLowerCase();
+  if (/\b403\b/.test(s)) return "403";
+  if (/\b401\b/.test(s)) return "401";
+  if (/\b400\b/.test(s)) return "400";
+  if (/set-cookie/.test(s)) return "set-cookie";
+  if (/httponly|sellad/.test(s)) return "httponly";
+  if (/samesite/.test(s)) return "samesite";
+  if (/\bsecure\b|tls|https/.test(s)) return "secure";
+  if (/host-only|__host-|domain/.test(s)) return "domain";
+  if (/max-age|ttl|expirad/.test(s)) return "maxage";
+  if (/fix9|regener|fixation/.test(s)) return "fixation";
+  if (/csrf|trampa|forjad/.test(s)) return "csrf";
+  if (/xss|document\.cookie|<script>|localstorage/.test(s)) return "xss";
+  if (/bearer/.test(s)) return "bearer";
+  if (/alg:|rs256|hs256|jwks|secreto|llave|molde/.test(s)) return "alg";
+  if (/\bexp\b|caducidad|10 min/.test(s)) return "exp";
+  if (/jwt|eyj|pase/.test(s)) return "jwt";
+  if (/redis|libro|registro/.test(s)) return "redis";
+  if (/cookie|pulsera|sid=|ticket/.test(s)) return "cookie";
+  return null;
+}
+function stepHotspots(id, s, hold) {
+  const found = [];
+  const add = k => { if (k && HOTSPOTS[k] && !found.includes(k)) found.push(k); };
+  add(matchHotspot(s.msg && s.msg.t));
+  add(matchHotspot(s.badge));
+  add(matchHotspot(s.kw && s.kw.t));
+  add(matchHotspot(s.reason && s.reason.t));
+  add(matchHotspot(s.card && s.card.t));
+  Object.values(hold || {}).forEach(h => { if (h && h[1]) add(matchHotspot(h[1].t)); });
+  (SLIDE_HS[id] || []).forEach(add);
+  return found.slice(0, 4);
+}
+function renderHotspotPop(key) {
+  const d = HOTSPOTS[key]; if (!d) return "";
+  const rel = (d.rel || []).filter(k => HOTSPOTS[k]).map(k => `<button type="button" data-hs="${k}">${esc(HOTSPOTS[k].chip)}</button>`).join("");
+  return `<div class="hs-pop-head"><div class="hs-pop-meta"><span class="hs-pop-tag">${esc(d.tag)}</span><h4 class="hs-pop-ttl">${esc(d.title)}</h4></div>
+    <button type="button" class="hs-pop-close" aria-label="Cerrar inspector">Cerrar</button></div>
+    <div class="hs-pop-rows">
+      <div class="hs-pop-row"><strong>Dónde vive / ocurre</strong><span>${esc(d.where)}</span></div>
+      <div class="hs-pop-row"><strong>Qué significa</strong><span>${esc(d.meaning)}</span></div>
+      <div class="hs-pop-row"><strong>Implicación</strong><span>${esc(d.implication)}</span></div>
+    </div>
+    ${rel ? `<div class="hs-pop-rel"><span>Relacionado:</span>${rel}</div>` : ""}`;
+}
+function closeHotspots() {
+  document.querySelectorAll(".hs-pop").forEach(pop => { pop.hidden = true; pop.innerHTML = ""; });
+}
+function openHotspot(el, key) {
+  if (!HOTSPOTS[key]) return;
+  const box = el.closest(".fig-stage, .cover-svg-box");
+  if (!box) return;
+  closeHotspots();
+  const pop = box.querySelector(".hs-pop");
+  if (!pop) return;
+  pop.innerHTML = renderHotspotPop(key);
+  pop.hidden = false;
+}
 
 /* ---------- Render de escena SVG ---------- */
 const ROLE = { client: { c: "#2563EB", f: "#EFF6FF", i: "#1D4ED8" }, server: { c: "#047857", f: "#ECFDF5", i: "#065F46" }, attacker: { c: "#F0605D", f: "#FFF1F0", i: "#B42318" } };
@@ -1391,12 +1666,12 @@ const HOLD = { valid: ["#CCFBF1", "#0D9488", "#0F766E"], attack: ["#FEE2E2", "#F
 function icon(role, mode, x, y, hasCred, muted) {
   const c = muted ? "#94A3B8" : ROLE[role].c;
   if (mode === "a") {
-    if (role === "server") return `<g transform="translate(${x},${y}) scale(1.22)" fill="none" stroke="${c}" stroke-width="2.2"><rect x="3" y="10" width="26" height="16" rx="2"/><path d="M1 10h30M10 26v-8h6v8"/><circle cx="22" cy="19" r="1.6" fill="${c}"/></g>`;
-    return `<g transform="translate(${x},${y}) scale(1.22)" fill="none" stroke="${c}" stroke-width="2.2"><circle cx="16" cy="9" r="5"/><path d="M5 27c0-7 5-10 11-10s11 3 11 10"/>${role === "client" && hasCred ? `<circle cx="9" cy="22" r="3" fill="#0D9488" stroke="#0D9488"/>` : ""}</g>`;
+    if (role === "server") return `<g transform="translate(${x},${y}) scale(1.22)" fill="none" stroke="${c}" stroke-width="2"><rect x="3" y="10" width="26" height="16" rx="2"/><path d="M1 10h30M10 26v-8h6v8"/><rect x="19" y="14" width="6" height="8" rx="1"/><circle cx="22" cy="19" r="1" fill="${c}"/></g>`;
+    return `<g transform="translate(${x},${y}) scale(1.22)" fill="none" stroke="${c}" stroke-width="2"><circle cx="16" cy="9" r="5"/><path d="M5 27c0-7 5-10 11-10s11 3 11 10"/>${role === "client" && hasCred ? `<rect x="4" y="20" width="10" height="5" rx="2.5" fill="#0D9488" stroke="#0D9488"/>` : ""}${role === "attacker" ? `<path d="M11 4l5-2 5 2" stroke-linecap="round"/>` : ""}</g>`;
   }
-  if (role === "client") return `<g transform="translate(${x},${y}) scale(1.22)" fill="none" stroke="${c}" stroke-width="2.2"><rect x="2" y="5" width="28" height="20" rx="3"/><path d="M2 11h28"/><circle cx="6" cy="8" r="1" fill="${c}"/></g>`;
-  if (role === "server") return `<g transform="translate(${x},${y}) scale(1.22)" fill="none" stroke="${c}" stroke-width="2.2"><rect x="3" y="3" width="26" height="8" rx="2"/><rect x="3" y="13" width="26" height="8" rx="2"/><circle cx="8" cy="7" r="1.2" fill="${c}"/><circle cx="8" cy="17" r="1.2" fill="${c}"/><path d="M16 21v5M8 27h16"/></g>`;
-  return `<g transform="translate(${x},${y}) scale(1.22)" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"><path d="M16 4L29 27H3z"/><path d="M16 12v8"/><circle cx="16" cy="23" r="0.8" fill="${c}"/></g>`;
+  if (role === "client") return `<g transform="translate(${x},${y}) scale(1.22)" fill="none" stroke="${c}" stroke-width="2"><rect x="2" y="5" width="28" height="20" rx="3"/><path d="M2 11h28"/><circle cx="6" cy="8" r="1" fill="${c}"/><circle cx="9.5" cy="8" r="1" fill="${c}"/>${hasCred ? `<rect x="17" y="15" width="9" height="7" rx="1.5" fill="#CCFBF1" stroke="#0D9488" stroke-width="1.6"/>` : ""}</g>`;
+  if (role === "server") return `<g transform="translate(${x},${y}) scale(1.22)" fill="none" stroke="${c}" stroke-width="2"><rect x="3" y="3" width="26" height="8" rx="2"/><rect x="3" y="13" width="26" height="8" rx="2"/><circle cx="8" cy="7" r="1.2" fill="${c}"/><circle cx="8" cy="17" r="1.2" fill="${c}"/><path d="M16 21v5M8 27h16"/></g>`;
+  return `<g transform="translate(${x},${y}) scale(1.22)" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="26" height="20" rx="3"/><path d="M3 10h26M9 15l4 3-4 3M16 21h7"/></g>`;
 }
 
 function renderScene(p, anim) {
@@ -1411,7 +1686,11 @@ function renderScene(p, anim) {
   const hasFlow = !!(s.from && s.to);
   const kwText = hasFlow && !s.blocked && s.kw ? s.kw[m] : "";
   const reasonText = hasFlow && s.blocked && s.reason ? s.reason[m] : "";
-  const Hh = !hasFlow ? 172 : s.blocked ? (reasonText ? 358 : 340) : kwText ? 326 : 292;
+  const hsTags = stepHotspots(p.id, s, hold);
+  const flowBaseH = !hasFlow ? 174 : s.blocked ? (reasonText ? 360 : 340) : kwText ? 328 : 296;
+  const tagY = flowBaseH + 2;
+  const Hh = hsTags.length ? tagY + 32 : flowBaseH;
+  const wrapHs = (key, aria, inner) => key ? `<g class="hs" data-hs="${key}" role="button" tabindex="0" aria-label="Inspeccionar ${esc(aria)}">${inner}</g>` : inner;
   let g = "";
   sc.forEach(a => {
     const x = cx[a.id] - aw / 2, r = ROLE[a.role], on = inv.size === 0 || inv.has(a.id);
@@ -1419,7 +1698,10 @@ function renderScene(p, anim) {
     const hasCred = !!(h && (h[0] === "valid" || h[0] === "defense"));
     const nm = fit(a.name[m], aw - 74, 20, 14, 800, SANS), sb = fit(a.sub[m], aw - 74, 14, 12, 500, SANS);
     const cardFill = on ? "#fff" : "#F8FAFC", cardStroke = on ? r.c : "#CBD5E1", titleFill = on ? r.i : "#64748B";
-    g += `<g opacity="${on ? 1 : 0.45}"><rect x="${x}" y="${ay}" width="${aw}" height="${ah}" rx="8" fill="${cardFill}" stroke="${cardStroke}" stroke-width="${inv.has(a.id) ? 2.6 : 1.3}"/>
+    const pulseTarget = anim && !reduced && ((hasFlow && (s.to === a.id || s.hl?.includes(a.id))) || (!hasFlow && inv.has(a.id)));
+    g += `<g opacity="${on ? 1 : 0.45}">
+      ${pulseTarget ? `<rect class="node-pulse" x="${x - 2}" y="${ay - 2}" width="${aw + 4}" height="${ah + 4}" rx="10" fill="none" stroke="${r.c}" stroke-width="2"/>` : ""}
+      <rect x="${x}" y="${ay}" width="${aw}" height="${ah}" rx="8" fill="${cardFill}" stroke="${cardStroke}" stroke-width="${inv.has(a.id) ? 2.6 : 1.3}"/>
       ${icon(a.role, m, x + aw - 50, ay + 16, hasCred, !on)}
       <text data-box="${x},${ay},${aw},${ah}" x="${x + 16}" y="${ay + 42}" font-size="${nm.s}" font-weight="800" fill="${titleFill}" font-family="${SANS}">${esc(nm.t)}</text>
       <text data-box="${x},${ay},${aw},${ah}" x="${x + 16}" y="${ay + 68}" font-size="${sb.s}" fill="${on ? "#4B5563" : "#64748B"}" font-family="${SANS}">${esc(sb.t)}</text>`;
@@ -1427,8 +1709,11 @@ function renderScene(p, anim) {
     if (badge) {
       const hc = HOLD[badge[0]], txt = badge[1][m], fo = m === "a" ? SANS : MONO, fw = m === "a" ? 700 : 600;
       const f = fit(txt, aw - 50, 14.5, 11, fw, fo), w = Math.min(aw - 32, tw(f.t, f.s, fw, fo) + 26);
-      g += `<rect x="${x + 16}" y="${ay + 90}" width="${w}" height="38" rx="6" fill="${hc[0]}" stroke="${hc[1]}" stroke-width="1.3"/>
+      const bKey = matchHotspot(badge[1].t) || matchHotspot(badge[1].a);
+      const badgeInner = `<rect class="hs-bg" x="${x + 16}" y="${ay + 90}" width="${w}" height="38" rx="6" fill="${hc[0]}" stroke="${hc[1]}" stroke-width="1.3"/>
+      ${bKey ? `<circle cx="${x + 16 + w - 7}" cy="${ay + 97}" r="2.5" fill="${hc[2]}"/>` : ""}
       <text data-box="${x + 16},${ay + 90},${w},38" x="${x + 16 + w / 2}" y="${ay + 114}" text-anchor="middle" font-size="${f.s}" font-weight="${fw}" fill="${hc[2]}" font-family="${fo}">${esc(f.t)}</text>`;
+      g += wrapHs(bKey, txt, badgeInner);
     }
     g += "</g>";
   });
@@ -1440,28 +1725,37 @@ function renderScene(p, anim) {
     const blocked = !!s.blocked, bx = x2 - dir * 46, endX = blocked ? bx - dir * 17 : x2;
     const d = blocked ? `M${x1} ${ybot} V${lane} H${endX}` : `M${x1} ${ybot} V${lane} H${x2} V${ybot + 12}`;
     const cls = anim && !reduced ? ' class="flow-anim"' : "";
-    flow += `<g${cls}><path d="${d}" fill="none" stroke="${col[0]}" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const guide = `<path d="M${x1} ${ybot} V${lane} H${x2} V${ybot + 4}" fill="none" stroke="#E2E8F0" stroke-width="1.4" stroke-dasharray="4 4"/>`;
+    flow += `<g${cls}>${guide}<path d="${d}" fill="none" stroke="${col[0]}" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if (anim && !reduced) flow += `<path class="flow-pulse" d="${d}" fill="none" stroke="#FFFFFF" stroke-opacity="0.72" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>`;
     const lbl = s.msg[m], fo = m === "a" ? SANS : MONO, fw = m === "a" ? 700 : 600;
     const segSpan = blocked ? Math.abs(endX - x1) : span;
     const lim = Math.min(segSpan - 12, 320);
     const f = fit(lbl, Math.max(80, lim - 22), 15, 10.5, fw, fo), pw = tw(f.t, f.s, fw, fo) + 22;
     const mid = (x1 + endX) / 2, py = lane - 54;
-    flow += `<rect x="${mid - pw / 2}" y="${py}" width="${pw}" height="36" rx="6" fill="${col[1]}" stroke="${col[0]}" stroke-width="1.3"/>
-      <text data-box="${mid - pw / 2},${py},${pw},36" x="${mid}" y="${py + 23}" text-anchor="middle" font-size="${f.s}" font-weight="${fw}" fill="${col[2]}" font-family="${fo}">${esc(f.t)}</text>`;
+    const mKey = matchHotspot(s.msg.t) || matchHotspot(s.msg.a);
+    flow += wrapHs(mKey, lbl, `<rect class="hs-bg" x="${mid - pw / 2}" y="${py}" width="${pw}" height="36" rx="6" fill="${col[1]}" stroke="${col[0]}" stroke-width="1.3"/>
+      ${mKey ? `<circle cx="${mid + pw / 2 - 7}" cy="${py + 7}" r="2.5" fill="${col[2]}"/>` : ""}
+      <text data-box="${mid - pw / 2},${py},${pw},36" x="${mid}" y="${py + 23}" text-anchor="middle" font-size="${f.s}" font-weight="${fw}" fill="${col[2]}" font-family="${fo}">${esc(f.t)}</text>`);
     if (!blocked) {
       flow += `<polygon points="${x2},${ybot} ${x2 - 8.5},${ybot + 14} ${x2 + 8.5},${ybot + 14}" fill="${col[0]}"/>`;
       if (kwText) {
         const kf = fit(kwText, Math.min(span - 16, 360) - 24, 13, 10.5, 700, MONO);
         const kwW = tw(kf.t, kf.s, 700, MONO) + 24, ky = lane + 14;
-        flow += `<rect x="${mid - kwW / 2}" y="${ky}" width="${kwW}" height="26" rx="4" fill="#F8FAFC" stroke="${col[0]}" stroke-width="1"/>
-        <text data-box="${mid - kwW / 2},${ky},${kwW},26" x="${mid}" y="${ky + 17.5}" text-anchor="middle" font-size="${kf.s}" font-weight="700" fill="${col[2]}" font-family="${MONO}">${esc(kf.t)}</text>`;
+        const kKey = matchHotspot(s.kw && s.kw.t);
+        flow += wrapHs(kKey, kwText, `<rect class="hs-bg" x="${mid - kwW / 2}" y="${ky}" width="${kwW}" height="26" rx="4" fill="#F8FAFC" stroke="${col[0]}" stroke-width="1"/>
+        ${kKey ? `<circle cx="${mid + kwW / 2 - 6.5}" cy="${ky + 6.5}" r="2.2" fill="${col[2]}"/>` : ""}
+        <text data-box="${mid - kwW / 2},${ky},${kwW},26" x="${mid}" y="${ky + 17.5}" text-anchor="middle" font-size="${kf.s}" font-weight="700" fill="${col[2]}" font-family="${MONO}">${esc(kf.t)}</text>`);
       }
     } else {
-      flow += `<path d="M${bx} ${lane - 22} l19 7.5 v15.5 q0 13.5 -19 21.5 q-19 -8 -19 -21.5 v-15.5z" fill="#0EA5A4"/>
-      <text x="${bx}" y="${lane + 6}" text-anchor="middle" font-size="19" font-weight="900" fill="#fff" font-family="${SANS}">✕</text>`;
+      const shCls = anim && !reduced ? ` class="shield-block" style="transform-origin:${bx}px ${lane}px"` : "";
+      flow += `<g${shCls}><path d="M${bx} ${lane - 22} l19 7.5 v15.5 q0 13.5 -19 21.5 q-19 -8 -19 -21.5 v-15.5z" fill="#0EA5A4"/>
+      <text x="${bx}" y="${lane + 6}" text-anchor="middle" font-size="19" font-weight="900" fill="#fff" font-family="${SANS}">✕</text></g>`;
       const bt = s.badge || "Defensa activa", f2 = fit(bt, 210, 14, 11, 800, SANS), bw = tw(f2.t, f2.s, 800, SANS) + 26, by = lane + 28;
-      flow += `<rect x="${bx - bw / 2}" y="${by}" width="${bw}" height="28" rx="5" fill="#CFFAFE" stroke="#0EA5A4" stroke-width="1.2"/>
-      <text data-box="${bx - bw / 2},${by},${bw},28" x="${bx}" y="${by + 19}" text-anchor="middle" font-size="${f2.s}" font-weight="800" fill="#0E7490" font-family="${SANS}">${esc(f2.t)}</text>`;
+      const bKey = matchHotspot(bt) || matchHotspot(reasonText);
+      flow += wrapHs(bKey, bt, `<rect class="hs-bg" x="${bx - bw / 2}" y="${by}" width="${bw}" height="28" rx="5" fill="#CFFAFE" stroke="#0EA5A4" stroke-width="1.2"/>
+      ${bKey ? `<circle cx="${bx + bw / 2 - 7}" cy="${by + 7}" r="2.3" fill="#0E7490"/>` : ""}
+      <text data-box="${bx - bw / 2},${by},${bw},28" x="${bx}" y="${by + 19}" text-anchor="middle" font-size="${f2.s}" font-weight="800" fill="#0E7490" font-family="${SANS}">${esc(f2.t)}</text>`);
       if (reasonText) {
         const rf = fit(reasonText, 240, 12.5, 10.5, 600, MONO);
         const rx = Math.max(tw(rf.t, rf.s, 600, MONO) / 2 + 8, Math.min(W - tw(rf.t, rf.s, 600, MONO) / 2 - 8, bx));
@@ -1470,8 +1764,29 @@ function renderScene(p, anim) {
     }
     flow += "</g>";
   }
+  let rail = "";
+  if (hsTags.length) {
+    const gap = 8;
+    const items = hsTags.map(k => {
+      const label = HOTSPOTS[k].chip;
+      const w = Math.max(62, tw(label, 11, 700, MONO) + 30);
+      return { k, label, w };
+    });
+    const totalW = items.reduce((a, b) => a + b.w, 0) + gap * (items.length - 1);
+    let px = Math.max(12, (W - totalW) / 2);
+    rail += `<g class="hs-rail">`;
+    items.forEach(it => {
+      rail += `<g class="hs hs-chip" data-hs="${it.k}" role="button" tabindex="0" aria-label="Inspeccionar ${esc(it.label)}">
+        <rect x="${px}" y="${tagY}" width="${it.w}" height="24" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+        <circle cx="${px + 11}" cy="${tagY + 12}" r="2.8" fill="#2563EB"/>
+        <text data-box="${px},${tagY},${it.w},24" x="${px + 18 + (it.w - 22) / 2}" y="${tagY + 15.8}" text-anchor="middle" font-size="11" font-weight="700" fill="#334155" font-family="${MONO}">${esc(it.label)}</text>
+      </g>`;
+      px += it.w + gap;
+    });
+    rail += `</g>`;
+  }
   cancelAnimationFrame(p.raf);
-  p.stage.innerHTML = `<svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Diagrama paso ${i + 1}">${g}${flow}</svg>`;
+  p.stage.innerHTML = `<svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Diagrama paso ${i + 1}">${g}${flow}${rail}</svg><div class="hs-hint">Clic en etiqueta o nodo para ver ficha</div><div class="hs-pop" role="dialog" aria-modal="false" hidden></div>`;
 }
 
 /* ---------- Reproductor ---------- */
@@ -1519,12 +1834,12 @@ class Player {
       else if (b.classList.contains("tog")) { this.opts[b.dataset.id] = !this.opts[b.dataset.id]; this.pause(); this.i = 0; this.rebuild(true); }
     });
     r.addEventListener("change", e => { const s = e.target.closest("select"); if (s) { this.opts[s.dataset.id] = s.value; this.pause(); this.i = 0; this.rebuild(true); } });
-    if (c.init) c.init(this);
+    if (c.init) { c.init(this); this.stage.insertAdjacentHTML("beforeend", `<div class="hs-hint">Clic en Header, Payload, Signature o estado</div><div class="hs-pop" role="dialog" aria-modal="false" hidden></div>`); }
   }
   act(a) { if (a === "reset") this.reset(); else if (a === "prev") { this.pause(); this.go(this.i - 1); } else if (a === "next") { this.pause(); this.go(this.i + 1); } else if (a === "play") this.toggle(); }
-  rebuild(anim) { const b = this.cfg.build({ v: this.variant, o: this.opts }); this.actors = b.actors; this.steps = b.steps; if (this.i >= this.steps.length) this.i = 0; this.draw(anim); }
-  go(n) { n = Math.max(0, Math.min(this.steps.length - 1, n)); if (n === this.i) return false; this.i = n; this.draw(true); return true; }
-  reset() { this.pause(); this.i = 0; this.draw(true); }
+  rebuild(anim) { closeHotspots(); const b = this.cfg.build({ v: this.variant, o: this.opts }); this.actors = b.actors; this.steps = b.steps; if (this.i >= this.steps.length) this.i = 0; this.draw(anim); }
+  go(n) { n = Math.max(0, Math.min(this.steps.length - 1, n)); if (n === this.i) return false; closeHotspots(); this.i = n; this.draw(true); return true; }
+  reset() { this.pause(); closeHotspots(); this.i = 0; this.draw(true); }
   toggle() { if (this.playing) return this.pause(); if (this.i >= this.steps.length - 1) { this.i = 0; this.draw(true); } this.playing = true; this.upBtn(); this.timer = setInterval(() => { if (!this.go(this.i + 1)) this.pause(); }, 2600); }
   pause() { this.playing = false; clearInterval(this.timer); this.upBtn(); }
   upBtn() { const b = this.root.querySelector('[data-a="play"]'); if (b) b.textContent = this.playing ? "⏸ Pausa" : "▶ Reproducir"; }
@@ -1763,6 +2078,7 @@ slides.forEach((sl, k) => {
 mountAnexos();
 
 function show(k) {
+  closeHotspots();
   if (players[cur]) players[cur].pause();
   cur = Math.max(0, Math.min(slides.length - 1, k));
   slides.forEach((s, j) => s.classList.toggle("active", j === cur));
@@ -1792,6 +2108,10 @@ document.getElementById("b-prev").onclick = e => { e.currentTarget.blur(); show(
 document.getElementById("b-next").onclick = e => { e.currentTarget.blur(); show(cur + 1); };
 document.querySelectorAll("[data-jump]").forEach(b => b.addEventListener("click", () => show(Number(b.dataset.jump))));
 document.addEventListener("click", e => {
+  if (e.target.closest(".hs-pop-close")) { closeHotspots(); return; }
+  const hs = e.target.closest("[data-hs]");
+  if (hs) { openHotspot(hs, hs.dataset.hs); return; }
+  if (!e.target.closest(".hs-pop")) closeHotspots();
   const jq = e.target.closest("[data-jump-qa]");
   if (jq) { show(mainCount + Number(jq.dataset.jumpQa)); return; }
   if (e.target.closest("[data-back-main]")) { show(lastMain); return; }
@@ -1939,6 +2259,10 @@ document.addEventListener("keydown", e => {
     if (e.key === "Escape" || e.key === "i" || e.key === "I") { e.preventDefault(); closeToc(true); return; }
     return;
   }
+  const openPop = document.querySelector(".hs-pop:not([hidden])");
+  if (openPop && e.key === "Escape") { e.preventDefault(); closeHotspots(); return; }
+  const hsFocus = document.activeElement && document.activeElement.closest && document.activeElement.closest("[data-hs]");
+  if (hsFocus && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openHotspot(hsFocus, hsFocus.dataset.hs); return; }
   const p = players[cur];
   if (e.key === "ArrowRight") { e.preventDefault(); if (p && p.i < p.steps.length - 1) { p.pause(); p.go(p.i + 1); } else show(cur + 1); }
   else if (e.key === "ArrowLeft") { e.preventDefault(); if (p && p.i > 0) { p.pause(); p.go(p.i - 1); } else show(cur - 1); }
