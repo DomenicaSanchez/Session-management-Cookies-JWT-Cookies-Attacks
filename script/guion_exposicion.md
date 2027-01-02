@@ -1,7 +1,7 @@
 # Guion de Exposición Sincronizado (3 Expositores · 25 Minutos Exactos)
 
-**Presentación interactiva:** [slides-interactive/index.html](../slides-interactive/index.html) (16 diapositivas · 30 participantes junior).  
-**Regla de oro:** nadie lee la diapositiva. El texto en pantalla tiene como máximo 30 palabras; ustedes comienzan mostrando **Ver Analogía**, reproducen o avanzan los pasos con el reproductor (`▶ Reproducir`, `Siguiente ▶`, `↺ Reiniciar`) y luego pulsan **Ver Técnico** para mapear la escena a las cabeceras HTTP reales.
+**Presentación interactiva:** [slides-interactive/index.html](../slides-interactive/index.html) (16 diapositivas principales · 5 anexos de Q&A · 30 participantes junior).  
+**Regla de oro:** nadie lee la diapositiva. El texto en pantalla tiene como máximo 30 palabras; ustedes comienzan mostrando **Ver Analogía**, reproducen o avanzan los pasos con el reproductor (`▶ Reproducir`, `Siguiente ▶`, `↺ Reiniciar`) y luego pulsan **Ver Técnico** para mapear la escena a las cabeceras HTTP reales. Cada slide integra en su pie la causalidad (**Por qué** + fuente verificable) y, con la tecla `N` (**Sustento**), abre la ficha completa *Qué / Cómo / Por qué* y defensa rápida.
 
 ---
 
@@ -13,24 +13,24 @@
 | **Persona 2** | 08:00 – 17:00 | 9 min | **6 – 10** | Por qué nacen los JWT, anatomía `Header.Payload.Signature`, `HS256` vs. `RS256`, almacenamiento y decisión. |
 | **Persona 3** | 17:00 – 25:00 | 8 min | **11 – 16** | Simuladores *Vulnerable ↔ Protegido* (XSS, Fixation, CSRF, Cookie Poisoning), fallas JWT y pase al laboratorio. |
 
-> **Tip en escena:** pulsen **Iniciar reloj** arriba a la derecha al arrancar la Persona 1. Atajos de teclado: `←/→` paso anterior/siguiente, `Espacio` reproducir/pausa, `R` reiniciar figura, `PgUp/PgDn` cambiar de slide.
+> **Tip en escena:** pulsen **Iniciar reloj** arriba a la derecha al arrancar la Persona 1. Atajos de teclado: `←/→` paso anterior/siguiente, `Espacio` reproducir/pausa, `R` reiniciar figura, `N` abrir panel de Sustento y Defensa, `Q` saltar a Anexos Q&A (A1–A5), `PgUp/PgDn` cambiar de slide.
 
 ---
 
 ## Bloque 1 · Persona 1 (00:00 – 08:00 · 8 minutos)
 
 ### Slide 1 — Portada · Persona 1 · ⏱ 0:45 (00:00 – 00:45)
-**Clic/animación:** 0. al entrar, clic en **Iniciar reloj** | 1. clic en **▶ Reproducir** (o `Espacio`) para recorrer automáticamente los 5 roles de la leyenda (`Paso 1 de 5` → `Paso 5 de 5`).
+**Clic/animación:** 0. al entrar, clic en **Iniciar** en el reloj | 1. clic en **▶ Reproducir** (o `Espacio`) para recorrer los 3 ejes de la charla (`Paso 1 de 3` → `Paso 3 de 3`).
 **Texto en slide (palabras: 21):** *"Session Management: Cookies, JWT y ataques. Cómo recuerda la web quién eres, qué puede salir mal y cómo se defiende."*
-**Analogía:** *"Un edificio con puertas y gafetes: veremos qué color representa a quien visita, al portero, al pase, al intruso y al control de seguridad."*
-**Qué observarás en el lab:** N/A (portada; introducción al mapa de colores).
+**Analogía:** *"Tres paradas de la charla: pulsera con lista en recepción (cookie), pase sellado autónomo (JWT) e intento frenado en puerta (defensas)."*
+**Qué observarás en el lab:** N/A (portada; mapa de los 3 bloques).
 **Guion hablado:**
-> "Hola a todos, bienvenidos. En veinticinco minutos vamos a ver cómo hace una web para recordar quién eres desde que inicias sesión hasta que alguien intenta robar ese acceso. Yo arranco con HTTP y cookies; [Nombre Persona 2] sigue con JWT; y [Nombre Persona 3] cierra con los ataques y defensas. *(Clic en ▶ Reproducir)* Antes de empezar, miren nuestro mapa de colores: azul es el navegador, verde esmeralda el servidor, teal un pase válido, rojo un riesgo o atacante, y este escudo azul-verde marca dónde se bloquea el ataque."
+> "Hola a todos, bienvenidos. En veinticinco minutos vamos a ver cómo hace una web para recordar quién eres desde que inicias sesión hasta que alguien intenta robar ese acceso. Yo arranco con HTTP y cookies; [Nombre Persona 2] sigue con JWT; y [Nombre Persona 3] cierra con los ataques y defensas. *(Clic en ▶ Reproducir)* Aquí tienen el mapa completo en tres pasos: primero la cookie guardada en servidor, luego el pase firmado sin base central y finalmente cómo bloqueamos los ataques."
 
 ---
 
 ### Slide 2 — HTTP no recuerda a nadie · Persona 1 · ⏱ 1:30 (00:45 – 02:15)
-**Clic/animación:** 0. entra en **Ver Analogía**, `Paso 1 de 4` | 1. clic en **▶ Reproducir** (o avanzar `Paso 1 → 4`) para ver el `401` | 2. clic en **Ver Técnico** y usar `↺ Reiniciar` → `Paso 4 de 4` mostrando `GET /perfil → 401 Unauthorized`.
+**Clic/animación:** 0. entra en **Ver Analogía** + **Sin identificador (HTTP puro)**, `Paso 1 de 4` | 1. clic en **▶ Reproducir** (o avanzar `Paso 1 → 4`) para ver el `401` | 2. clic en **Ver Técnico** en `Paso 4` (`GET /perfil → 401 Unauthorized`) | 3. opcional (causa → efecto): cambiar variante a **Con identificador (Cookie)** para previsualizar el `200 OK` al viajar `Cookie: sid=9f8a`.
 **Texto en slide (palabras: 21):** *"HTTP no recuerda a nadie. Cada petición empieza de cero. Sin un identificador, el servidor te trata como un desconocido."*
 **Analogía:** *"Cliente con amnesia: saludas en la puerta, entras, y dos segundos después la recepción ya olvidó quién eres."*
 **Qué observarás en el lab:** *"Repetirás /perfil sin cookie y verás el 401."*
@@ -50,12 +50,12 @@
 ---
 
 ### Slide 4 — Ciclo de vida de una cookie · Persona 1 · ⏱ 2:00 (04:00 – 06:00)
-**Clic/animación:** 0. entra en **Ver Analogía** con `HttpOnly: ON`, `Secure: ON`, `SameSite=Lax`, `Petición=Mismo sitio · HTTPS` | 1. avanzar `Paso 1 → 3` | 2. cambiar a **Ver Técnico**, ir a `Paso 2` y apagar **`HttpOnly: OFF`** (se vuelve rojo), luego encenderlo (`ON`) | 3. ir a `Paso 3` y cambiar `Petición` a `Otro sitio · POST` (bloqueo `SameSite=Lax`) y luego a `Mismo sitio · HTTP` (bloqueo `Secure`).
+**Clic/animación:** 0. entra en **Ver Analogía** con `HttpOnly: ON`, `Secure: ON`, `SameSite=Lax`, `Petición=Mismo sitio · HTTPS` | 1. avanzar `Paso 1 → 3` | 2. cambiar a **Ver Técnico**, ir a `Paso 2` y apagar **`HttpOnly: OFF`** (se vuelve rojo), luego encenderlo (`ON`) | 3. ir a `Paso 3` y cambiar `Petición` a `Otro sitio · enlace (GET)` alternando `SameSite` entre **`Lax`** (enviada) y **`Strict`** (bloqueada), luego a `Otro sitio · POST` (bloqueo `SameSite=Lax`) y `Mismo sitio · HTTP` (bloqueo `Secure`).
 **Texto en slide (palabras: 23):** *"Ciclo de vida de una cookie. El servidor la entrega una vez; el navegador la reenvía solo. Activa las banderas y observa."*
 **Analogía:** *"Pulsera de evento: te la ponen una sola vez en la entrada y la muestras en cada puerta sin volver a identificarte."*
 **Qué observarás en el lab:** *"Cambiarás banderas y verás cuándo el navegador envía o retiene la cookie."*
 **Guion hablado:**
-> "Veamos en vivo cómo viaja una cookie. *(Ver Analogía, Pasos 1→3)* En la entrada te ponen la pulsera con sus reglas; si un vendedor intenta leerla, está sellada; y en la puerta correcta la muestras sin pensarlo. *(Clic en Ver Técnico, Paso 2)* Ahora miren qué pasa si apago `HttpOnly`: al instante JavaScript lee `sid=9f8a7c` en rojo. Lo volvemos a activar. *(Paso 3)* Y miren al cambiar el contexto: si el `POST` viene de otro sitio, el escudo de `SameSite=Lax` lo frena; si viaja por HTTP sin cifrar, `Secure` impide que salga."
+> "Veamos en vivo cómo viaja una cookie. *(Ver Analogía, Pasos 1→3)* En la entrada te ponen la pulsera con sus reglas; si un vendedor intenta leerla, está sellada; y en la puerta correcta la muestras sin pensarlo. *(Clic en Ver Técnico, Paso 2)* Ahora miren qué pasa si apago `HttpOnly`: al instante JavaScript lee `sid=9f8a7c` en rojo. Lo volvemos a activar. *(Paso 3)* Y miren la diferencia real en `SameSite`: si vienes de un enlace `GET` externo, `Lax` deja pasar la pulsera pero `Strict` la retiene; y si es un `POST` externo, ambos la frenan."
 
 ---
 
@@ -73,7 +73,7 @@
 ## Bloque 2 · Persona 2 (08:00 – 17:00 · 9 minutos)
 
 ### Slide 6 — ¿Por qué existen los JWT? · Persona 2 · ⏱ 1:30 (08:00 – 09:30)
-**Clic/animación:** 0. entra en **Ver Analogía** | 1. clic en **▶ Reproducir** (`Paso 1 de 4` → `4 de 4`) | 2. clic en **Ver Técnico** y revisar `Paso 3` (`Authorization: Bearer`) y `Paso 4` (`verify(token, key) ✓`).
+**Clic/animación:** 0. entra en **Ver Analogía** + **Flujo normal** | 1. clic en **▶ Reproducir** (`Paso 1 de 4` → `4 de 4`) | 2. cambiar variante a **Auth Server caído** (`Paso 1 → 3`) para demostrar causa → efecto: API Pedidos valida el token ya emitido sin contactar al emisor | 3. clic en **Ver Técnico** (`Authorization: Bearer` y `verify(token, jwksCache)`).
 **Texto en slide (palabras: 21):** *"¿Por qué existen los JWT? Un pase firmado que cada API verifica por su cuenta, sin consultar una base central."*
 **Analogía:** *"Pase VIP con sello de agua: la taquilla lo sella una vez y el guardia de cada sala comprueba el sello sin llamar por teléfono a nadie."*
 **Qué observarás en el lab:** *"Leerás un JWT real y verás que cada API lo verifica por su cuenta."*
@@ -127,11 +127,11 @@
 
 ### Slide 11 — Robo de cookie con XSS · Persona 3 · ⏱ 1:30 (17:00 – 18:30)
 **Clic/animación:** 0. entra en **Ver Analogía**, variante **Vulnerable**, clic en **▶ Reproducir** (`Paso 1 de 4` → `4 de 4`) | 1. cambiar variante a **Protegido** (se reinicia a `Paso 1 de 4`), clic en **▶ Reproducir** | 2. pulsar **Ver Técnico** en `Paso 3` (`document.cookie = ""` bloqueado con escudo `HttpOnly activo`).
-**Texto en slide (palabras: 21):** *"Robo de cookie con XSS. Sin HttpOnly, un script lee document.cookie; sin Secure, la cookie viaja a la vista."*
+**Texto en slide (palabras: 18):** *"Robo de cookie con XSS. Sin HttpOnly, un script inyectado lee document.cookie y exfiltra la sesión fuera del navegador."*
 **Analogía:** *"Pulsera a la vista que un vendedor ambulante copia, frente a pulsera sellada que no puede leer."*
 **Qué observarás en el lab:** *"Verás document.cookie vacío al activar HttpOnly en la cookie de sesión."*
 **Guion hablado:**
-> "Gracias [Nombre Persona 2]. Vamos a ver los cuatro ataques clásicos con el reproductor. *(Vulnerable en Ver Analogía, ▶ Reproducir)* Primero, robo por XSS: sin `HttpOnly`, te dan la pulsera sin sellar; cuando un script malicioso se cuela en la página, la copia y el intruso entra como tú. Y sin `Secure`, cualquiera en la red también la ve pasar. *(Cambiar a Protegido + Ver Técnico, Paso 3)* Al activar `HttpOnly` y `Secure`, el script sigue corriendo pero `document.cookie` le devuelve vacío: el escudo corta el robo."
+> "Gracias [Nombre Persona 2]. Vamos a ver los cuatro ataques clásicos con el reproductor. *(Vulnerable en Ver Analogía, ▶ Reproducir)* Primero, robo por XSS: sin `HttpOnly`, te dan la pulsera sin sellar; cuando un script malicioso se cuela en la página, lee `document.cookie` y el intruso se lleva tu sesión a otra máquina. *(Cambiar a Protegido + Ver Técnico, Paso 3)* Al activar `HttpOnly`, el script sigue corriendo pero `document.cookie` le devuelve vacío: el escudo corta el robo persistente."
 
 ---
 
@@ -166,12 +166,12 @@
 ---
 
 ### Slide 15 — Fallas de JWT · Persona 3 · ⏱ 1:30 (22:45 – 24:15)
-**Clic/animación:** 0. entra en **Ver Analogía**, variante **Vulnerable**, `Falla=alg: none`, avanzar `Paso 1 → 3` | 1. cambiar variante a **Protegido** y pulsar **Ver Técnico** en `Paso 2` (`Whitelist de alg`) | 2. mostrar rápidamente en el selector `Falla` los casos `Secreto débil` y `Sin exp` en modo **Protegido**.
+**Clic/animación:** 0. entra en **Ver Analogía**, variante **Vulnerable**, `Falla=alg: none`, avanzar `Paso 1 → 3` | 1. cambiar variante a **Protegido** y pulsar **Ver Técnico** en `Paso 2` (`Whitelist de alg`) | 2. mostrar rápidamente en el selector `Falla` los casos `Confusión RS256→HS256`, `Secreto débil` y `Sin exp` en modo **Protegido**.
 **Texto en slide (palabras: 21):** *"Fallas de JWT. Acepta alg: none, secretos débiles o tokens eternos y el sello deja de proteger."*
-**Analogía:** *"Tres formas de burlar un sello: borrarlo si el guardia no revisa (`alg: none`), adivinar la tinta (`secreto débil`) o usar un pase sin fecha límite (`sin exp`)."*
+**Analogía:** *"Cuatro formas de burlar un sello: borrarlo (`alg: none`), usar el molde público como tinta secreta (`RS256→HS256`), adivinar la tinta (`secreto débil`) o quitarle fecha límite (`sin exp`)."*
 **Qué observarás en el lab:** *"Enviarás tokens manipulados y observarás qué validaciones los frenan."*
 **Guion hablado:**
-> "Para cerrar los vectores, tres tropiezos clásicos en JWT. *(Vulnerable con alg: none)* Si aceptan `alg: none`, el intruso borra el sello y pasa como admin. Si usan `HS256` con un secreto corto como `'secreto123'`, lo adivinan offline. Y si olvidan el campo `exp`, un pase robado sirve para siempre. *(Protegido + Ver Técnico)* Solución: lista blanca de algoritmos en servidor, secretos de alta entropía o llaves `RS256`, y tokens con expiración corta."
+> "Para cerrar los vectores, cuatro errores críticos en JWT. *(Vulnerable con alg: none)* Si aceptan `alg: none`, el intruso borra el sello; si mezclan `RS256` con `HS256`, usa la clave pública como secreto; con un secreto débil lo adivina offline; y sin `exp` el pase nunca vence. *(Protegido + Ver Técnico)* Solución: lista blanca fija de algoritmos en servidor, secretos de alta entropía o `RS256` estricto, y expiración corta."
 
 ---
 
@@ -183,3 +183,44 @@
 **Guion hablado:**
 > "Quédense con estas cuatro reglas de oro: regeneren siempre el ID al iniciar sesión, blinden sus cookies con `HttpOnly`, `Secure` y `SameSite`, dejen la autoridad en el servidor y validen algoritmo y expiración en cada JWT.
 > Muchas gracias por acompañarnos en estos veinticinco minutos. **Ahora pasamos al laboratorio práctico.**"
+
+---
+
+## Especificación de ejemplos interactivos (Qué, Cómo y Por qué)
+
+| Slide / Anexo | Variables de entrada | Caso base | Caso extremo | Conclusión observable (Qué, Cómo y Por qué) |
+| --- | --- | --- | --- | --- |
+| **Slide 1** | Selector de paso (`1..3`) | Paso 1 (`Cookie opaca`) | Paso 3 (`Ataque bloqueado`) | **Qué:** mapa de la charla. **Cómo:** recorre los 3 bloques reales. **Por qué:** anticipa la relación entre estado, verificación y defensa. |
+| **Slide 2** | `Identificador`, `Modo`, `Paso` | `Sin identificador` (`401`) | `Con identificador` (`Set-Cookie` → `200 OK`) | **Qué:** HTTP stateless. **Cómo:** `GET /perfil` falla sin credencial y pasa con cookie. **Por qué:** `RFC 9110` no conserva estado entre peticiones. |
+| **Slide 3** | `Arquitectura`, `Modo`, `Paso` | `Stateful` (consulta Redis) | `Stateless` (firma local sin DB) | **Qué:** ubicación del estado. **Cómo:** Redis vs. verificación local. **Por qué:** define revocación instantánea vs. escala distribuida. |
+| **Slide 4** | `HttpOnly`, `Secure`, `SameSite`, `Petición (4)` | `HttpOnly=ON`, `Secure=ON`, `Lax`, `HTTPS` | `SameSite=None` + `Secure=OFF` (rechazada) o `GET` externo (`Strict` vs `Lax`) | **Qué:** políticas de cookie. **Cómo:** navegador expone/retiene cookie según banderas. **Por qué:** `RFC 6265 / draft rfc6265bis` aplica controles antes de enviar o exponer a JS. |
+| **Slide 5** | `Estado (Sin/Con)`, `Atributo (6)` | `Con atributo` (bloqueo) | `Sin atributo` (explotación directa) o `Max-Age` editado | **Qué:** 6 banderas de blindaje. **Cómo:** compara ataque con y sin cada bandera. **Por qué:** cada atributo cierra una superficie distinta; expiración real requiere validación en servidor. |
+| **Slide 6** | `Disponibilidad Auth Server`, `Paso` | `Flujo normal` | `Auth Server caído (503)` | **Qué:** verificación desacoplada. **Cómo:** API Pedidos valida con JWKS en caché aunque Auth caiga. **Por qué:** firma asimétrica evita punto único de consulta (`RFC 7519`). |
+| **Slide 7** | `Variante`, `role` editable, `Paso` | `role=user` con firma válida | `role=admin` (`401` vs. `alg: none` aceptado) | **Qué:** anatomía JWS. **Cómo:** cambia Base64URL en vivo y rompe HMAC. **Por qué:** Base64URL codifica, solo la firma valida integridad (`RFC 7515`). |
+| **Slide 8** | `Algoritmo (HS256/RS256)`, `Paso` | `RS256` (API comprometida solo verifica) | `HS256` (API comprometida forja `admin`) | **Qué:** simétrico vs. asimétrico. **Cómo:** extracción de clave en API externa. **Por qué:** separar firma y verificación aplica mínimo privilegio (`RFC 7518`). |
+| **Slide 9** | `Almacenamiento`, `Paso` | `Cookie HttpOnly` (`document.cookie=""`) | `localStorage` (exfiltración por XSS) | **Qué:** almacenamiento en navegador. **Cómo:** lectura desde JS inyectado. **Por qué:** DOM accede a `localStorage`, no a `HttpOnly` (`OWASP`). |
+| **Slide 10** | `Escenario (Banca vs. APIs)`, `Paso` | `Caso A`: `redis.del` → `401` inmediato | `Caso B`: JWT robado sigue válido hasta `exp` | **Qué:** criterio de decisión. **Cómo:** compara logout real vs. expiración. **Por qué:** sin estado en servidor no hay revocación instantánea trivial. |
+| **Slides 11–14** | `Vulnerable ↔ Protegido`, `Modo`, `Paso` | `Protegido` (escudo activo) | `Vulnerable` (robo XSS, Fixation, CSRF, Poisoning) | **Qué:** 4 ataques clásicos. **Cómo:** secuencia paso a paso y bloqueo. **Por qué:** demuestra la causa raíz y el control específico en cada vector. |
+| **Slide 15** | `Vulnerable ↔ Protegido`, `Falla (4)` | `Protegido` (whitelist, entropía, `exp`) | `alg: none`, `RS256→HS256`, secreto débil o sin `exp` | **Qué:** errores de validación JWT. **Cómo:** falsificación vs. rechazo estricto. **Por qué:** el servidor debe imponer reglas sin confiar en el cliente (`RFC 8725`). |
+| **Anexo A1** | `Escenario CSRF (3)` | `POST cross-site` (bloqueado) | `GET` mutante o subdominio comprometido (cookie enviada) | **Qué:** límites de `SameSite=Lax`. **Cómo:** compara cuándo viaja la cookie. **Por qué:** `same-site ≠ same-origin` y GET top-level envía cookies. |
+| **Anexo A2** | `Estrategia (4)`, `TTL (1..60 min)` | `Cookie opaca` (`0 s`, 1 DB) | `JWT puro` (`TTL` abierto) vs. `Access + Refresh rotado` | **Qué:** revocación vs. consultas. **Cómo:** recalcula ventana máxima y lecturas DB. **Por qué:** acotar abuso exige TTL corto + refresh rotado o estado. |
+| **Anexo A3** | `Vector XSS (3)` | `Exfiltración` (bloqueada por `HttpOnly`) | `Acción in-session` (`fetch()` autenticado) | **Qué:** alcance real de `HttpOnly`. **Cómo:** compara lectura DOM vs. `fetch()`. **Por qué:** `HttpOnly` no frena XSS activo; exige escape + CSP. |
+| **Anexo A4** | `Filtro de prioridad (3)` | `Todas` | `Prioridad: revocación` vs. `APIs distribuidas` | **Qué:** matriz arquitectónica. **Cómo:** resalta opciones óptimas y RFCs. **Por qué:** separa estándares verificables de decisiones contextuales. |
+| **Anexo A5** | `Filtro por tema (4)` + salto directo | `Todas (6)` | Selección por categoría (`Cookies`, `JWT`, `Arquitectura`) | **Qué:** índice de Q&A. **Cómo:** vincula cada objeción a su simulación. **Por qué:** permite defender preguntas difíciles con evidencia en vivo. |
+
+---
+
+## Tabla de respaldo Q&A (Posibles preguntas del público → Respuesta clave + Slide de respaldo)
+
+Pulsen **`Q`** (o **Anexos Q&A (5)**) para abrir las diapositivas de respaldo `A1–A5`, o **`N`** en cualquier slide para ver su ficha *Qué / Cómo / Por qué*.
+
+| Posible pregunta del público | Respuesta clave | Slide / Anexo de respaldo |
+| --- | --- | --- |
+| **¿`SameSite=Lax` elimina por completo CSRF?** | No: permite cookies en navegación top-level `GET` y trata a todos los subdominios (`eTLD+1`) como *same-site*. Mantén token anti-CSRF, `__Host-` y `GET` sin mutaciones (`draft rfc6265bis`). | **Anexo A1** |
+| **¿Cuándo es legítimo usar `SameSite=None`?** | Solo en integraciones cross-site necesarias (p. ej. embeds o flujos OAuth entre dominios distintos), siempre con `Secure` obligatorio y defensa anti-CSRF explícita. | **Slide 4** |
+| **¿Cómo revocar un JWT tras robo o renovarlo cada 10 minutos?** | Un JWT puro no se invalida antes de `exp`; usa cookie opaca (`0 s`), *denylist* de `jti` en Redis, o *access token* corto (`5–15 min`) + *refresh token* rotado en servidor (`RFC 8725`). | **Anexo A2** / **Slide 10** |
+| **¿Activar `HttpOnly` protege contra ataques XSS?** | Solo bloquea el robo persistente de la cookie (`document.cookie` vacío); un script XSS aún puede ejecutar `fetch()` autenticado en la sesión abierta. La mitigación raíz es escape contextual + CSP. | **Anexo A3** / **Slide 11** |
+| **¿Qué ocurre si un backend `RS256` acepta `HS256`?** | Se produce confusión de algoritmo: el atacante usa la clave pública RSA (conocida) como secreto HMAC para firmar tokens válidos. El servidor debe fijar lista blanca de algoritmos (`RFC 8725`). | **Slide 15** |
+| **¿Por qué no cifrar los datos del JWT en vez de solo firmarlos?** | El JWT estándar web es **JWS** (`RFC 7515`: integridad, no confidencialidad). Si se requiere cifrado existe **JWE** (`RFC 7516`), pero basta con evitar secretos en los *claims*. | **Slide 7** |
+| **¿Conviene cookie opaca o JWT (incluidas apps móviles)?** | App web clásica: cookie opaca (`__Host-`, `HttpOnly`, `Secure`, `SameSite=Lax`) para revocación inmediata. APIs distribuidas o móvil nativo: JWT corto en `Bearer` + *refresh* seguro. | **Anexo A4** / **Anexo A5** |
+| **¿Cuál es el valor por defecto de `SameSite` si se omite?** | Navegadores modernos basados en Chromium aplicaron `Lax` por defecto (con excepción temporal previa de 2 min para `POST` `[verificar vigencia]`); decláralo siempre explícitamente. | **Slide 4** / **Anexo A1** |

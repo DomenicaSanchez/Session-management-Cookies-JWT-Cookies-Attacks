@@ -13,14 +13,17 @@ Material oficial de la exposición técnica interactiva sobre **gestión de sesi
 
 ```text
 Session-management-Cookies-JWT-Cookies-Attacks/
+├── .agents/skills/
+│   ├── expo-session-security/SKILL.md         # Reglas pedagógicas, visuales y de tiempo de esta exposición
+│   └── presentacion-academica-interactiva/    # Skill de rigor académico (Qué/Cómo/Por qué, sustento y Q&A)
 ├── README.md                                  # Resumen, agenda de 25 min, mapa de colores y guía de uso
 ├── docs/
 │   └── guia_session_management.md             # Documentación técnica lista para exportar a Word (.docx)
 ├── slides-interactive/
-│   ├── index.html                             # Presentación web interactiva (16 slides, HTML/CSS/JS autocontenido)
-│   └── GUIA_CANVA_RESPALDO.md                 # Respaldo visual estático por slide para Canva / PowerPoint
+│   ├── index.html                             # Presentación interactiva (16 slides + 5 anexos Q&A autocontenidos)
+│   └── GUIA_CANVA_RESPALDO.md                 # Respaldo visual estático por slide y anexos para Canva / PowerPoint
 └── script/
-    └── guion_exposicion.md                    # Guion sincronizado para 3 expositores (25 minutos exactos)
+    └── guion_exposicion.md                    # Guion sincronizado (25 min), especificación de widgets y notas Q&A
 ```
 
 ---
@@ -78,10 +81,12 @@ Luego abre `http://localhost:8080`.
 - `→` / `←` (o botones **Anterior / Siguiente**): avanzar o retroceder paso dentro de la figura interactiva (y cambiar de slide al inicio/final).
 - `Espacio` (o **▶ Reproducir / ⏸ Pausa**): reproducir o pausar la animación paso a paso.
 - `R` (o **↺ Reiniciar**): volver al paso 1 de la figura actual.
+- `N` (o botón **Sustento (N)**): abrir la ficha académica de la slide activa (*Qué / Cómo / Por qué*, sustento verificable y respuesta corta a pregunta difícil).
+- `Q` (o botón **Anexos Q&A (5)**): alternar entre la exposición principal (`01–16`) y las 5 diapositivas interactivas de defensa (`A1–A5`).
 - `PgUp` / `PgDn` (o botones **◀ Slide / Slide ▶**): cambiar directamente de diapositiva.
 - **Ver Analogía / Ver Técnico** y **Vulnerable / Protegido**: alternan entre analogía cotidiana e intercambio HTTP real, o muestran el bloqueo defensivo.
 - **Reloj superior (`Iniciar reloj`)**: cronómetro integrado para controlar los 25 minutos en vivo.
-- **Índice**: salto directo a cualquier diapositiva.
+- **Índice**: salto directo a cualquier diapositiva o anexo Q&A.
 
 ---
 
